@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoPrint - QR Instant Print</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: #f3f4f6; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .card { background: #ffffff; max-width: 420px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 24px; }
+        .header { border-bottom: 1px solid #e5e7eb; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; font-size: 20px; color: #1f2937; }
+        .status { margin: 4px 0 0; font-size: 12px; color: #16a34a; font-weight: 600; }
+        .badge { background: #dbeafe; color: #1d4ed8; font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; }
+        .label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+        .file-box { width: 100%; border: 2px dashed #60a5fa; border-radius: 10px; padding: 12px; background: #eff6ff; font-size: 13px; cursor: pointer; }
+        .page-info { font-size: 12px; color: #4b5563; margin-top: 6px; display: none; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+        .mode-btn { border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 10px 6px; font-size: 12px; font-weight: 700; color: #374151; cursor: pointer; text-align: center; }
+        .mode-btn span { display: block; font-size: 10px; font-weight: 400; color: #6b7280; margin-top: 2px; }
+        .mode-btn.active { border: 2px solid #2563eb; background: #eff6ff; color: #1d4ed8; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        select, input[type="number"] { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; font-size: 13px; }
+        .bill-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+        .bill-label { margin: 0; font-size: 12px; color: #6b7280; }
+        .sheet-info { margin: 4px 0 0; font-size: 11px; color: #9ca3af; }
+        .price { font-size: 26px; font-weight: 800; color: #111827; }
+        .pay-btn { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .pay-btn:disabled { background: #d1d5db; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <div>
+            <h1 id="shopTitle">My AutoPrint Shop</h1>
+            <p class="status">● Printer Online</p>
+        </div>
+        <span class="badge">Shop #101</span>
+    </div>
+
+    <div style="margin-bottom: 18px;">
+        <label class="label">1. Apni PDF File Chunein</label>
+        <input type="file" id="pdfFile" accept="application/pdf" class="file-box">
+        <p id="pageInfo" class="page-info">Total Pages: <strong id="pageCount">0</strong></p>
+    </div>
+
+    <div>
+        <label class="label">2. Print Type Chunein</label>
+        <div class="grid-3">
+            <button type="button" onclick="setMode('single')" id="btn-single" class="mode-btn active">
+                1-Sided<span>Normal Page</span>
+            </button>
+            <button type="button" onclick="setMode('duplex')" id="btn-duplex" class="mode-btn">
+                2-Sided<span>Front & Back</span>
+            </button>
+            <button type="button" onclick="setMode('booklet')" id="btn-booklet" class="mode-btn">
+                Booklet<span>Folded Book</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div>
+            <label class="label">Color Mode</label>
+            <select id="colorMode" onchange="calculateBill()">
+                <option value="bw">Black & White</option>
+                <option value="color">Color Print</option>
+            </select>
+        </div>
+        <div>
+            <label class="label">Copies</label>
+            <input type="number" id="copies" value="1" min="1" max="50" onchange="calculateBill()">
+        </div>
+    </div>
+
+    <div class="bill-box">
+        <div>
+            <p class="bill-label">Total Payable Amount</p>
+            <p id="sheetInfo" class="sheet-info">0 Sheets lagengi</p>
+        </div>
+        <div class="price">₹<span id="totalPrice">0</span></div>
+    </div>
+
+    <button onclick="sendToPrint()" id="payBtn" disabled class="pay-btn">
+        Pay & Auto Print Karein
+    </button>
+</div>
+
+<script>
+    let totalPages = 0;
+    let printMode = 'single';
+    let rates = { singleBW: 3, singleColor: 10, duplexBW: 5, duplexColor: 18, bookletBW: 6, bookletColor: 20 };
+
+    async function fetchRates() {
+        try {
+            const res = await fetch('/api/rates');
+            rates = await res.json();
+            document.getElementById('shopTitle').innerText = rates.shopName;
+        } catch (e) {}
+    }
+    fetchRates();
+
+    document.getElementById('pdfFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function() {
+            const matches = reader.result.match(/\/Type[\s]*\/Page[^s]/g);
+            totalPages = matches ? matches.length : 1;
+            document.getElementById('pageCount').innerText = totalPages;
+            document.getElementById('pageInfo').style.display = 'block';
+            document.getElementById('payBtn').disabled = false;
+            calculateBill();
+        };
+        reader.readAsBinaryString(file);
+    });
+
+    function setMode(mode) {
+        printMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('btn-' + mode).classList.add('active');
+        calculateBill();
+    }
+
+    function calculateBill() {
+        if (totalPages === 0) return;
+        const color = document.getElementById('colorMode').value;
+        const copies = parseInt(document.getElementById('copies').value) || 1;
+
+        let sheets = 0, amount = 0;
+
+        if (printMode === 'single') {
+            sheets = totalPages;
+            amount = sheets * (color === 'bw' ? rates.singleBW : rates.singleColor);
+        } else if (printMode === 'duplex') {
+            sheets = Math.ceil(totalPages / 2);
+            amount = sheets * (color === 'bw' ? rates.duplexBW : rates.duplexColor);
+        } else if (printMode === 'booklet') {
+            sheets = Math.ceil(totalPages / 4);
+            amount = sheets * (color === 'bw' ? rates.bookletBW : rates.bookletColor);
+        }
+
+        document.getElementById('sheetInfo').innerText = (sheets * copies) + ' Sheets (' + printMode.toUpperCase() + ')';
+        document.getElementById('totalPrice').innerText = amount * copies;
+    }
+
+    async function sendToPrint() {
+        const fileInput = document.getElementById('pdfFile');
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        formData.append('shopId', 'SHOP_101');
+        formData.append('printType', printMode);
+        formData.append('copies', document.getElementById('copies').value);
+
+        document.getElementById('payBtn').innerText = "Sending to Printer...";
+        try {
+            const res = await fetch('/api/print-order', { method: 'POST', body: formData });
+            const data = await res.json();
+            alert(data.message);
+        } catch (err) {
+            alert("Backend Server chalu nahi hai!");
+        }
+        document.getElementById('payBtn').innerText = "Pay & Auto Print Karein";
+    }
+</script>
+</body>
+</html>

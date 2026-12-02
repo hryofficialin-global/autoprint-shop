@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopkeeper Dashboard - Set Rates</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { background: #f3f4f6; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .card { background: #fff; max-width: 440px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 24px; }
+        h2 { margin: 0 0 16px; color: #1f2937; font-size: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+        input { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; font-size: 14px; }
+        button { width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>⚙️ Shop Settings & Print Rates</h2>
+    <div style="margin-bottom: 14px;">
+        <label>Dukaan Ka Naam</label>
+        <input type="text" id="shopName">
+    </div>
+    <div class="row">
+        <div><label>1-Sided B&W (₹/pg)</label><input type="number" id="singleBW"></div>
+        <div><label>1-Sided Color (₹/pg)</label><input type="number" id="singleColor"></div>
+    </div>
+    <div class="row">
+        <div><label>2-Sided B&W (₹/sheet)</label><input type="number" id="duplexBW"></div>
+        <div><label>2-Sided Color (₹/sheet)</label><input type="number" id="duplexColor"></div>
+    </div>
+    <div class="row">
+        <div><label>Booklet B&W (₹/sheet)</label><input type="number" id="bookletBW"></div>
+        <div><label>Booklet Color (₹/sheet)</label><input type="number" id="bookletColor"></div>
+    </div>
+    <button onclick="saveRates()">Naye Rates Save Karein</button>
+</div>
+
+<script>
+    async function loadRates() {
+        const res = await fetch('/api/rates');
+        const data = await res.json();
+        document.getElementById('shopName').value = data.shopName;
+        document.getElementById('singleBW').value = data.singleBW;
+        document.getElementById('singleColor').value = data.singleColor;
+        document.getElementById('duplexBW').value = data.duplexBW;
+        document.getElementById('duplexColor').value = data.duplexColor;
+        document.getElementById('bookletBW').value = data.bookletBW;
+        document.getElementById('bookletColor').value = data.bookletColor;
+    }
+
+    async function saveRates() {
+        const payload = {
+            shopName: document.getElementById('shopName').value,
+            singleBW: Number(document.getElementById('singleBW').value),
+            singleColor: Number(document.getElementById('singleColor').value),
+            duplexBW: Number(document.getElementById('duplexBW').value),
+            duplexColor: Number(document.getElementById('duplexColor').value),
+            bookletBW: Number(document.getElementById('bookletBW').value),
+            bookletColor: Number(document.getElementById('bookletColor').value)
+        };
+        const res = await fetch('/api/rates', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        alert(data.message);
+    }
+    loadRates();
+</script>
+</body>
+</html>
