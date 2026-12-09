@@ -18,9 +18,9 @@ const RATES_FILE = 'rates.json';
 if (!fs.existsSync(RATES_FILE)) {
     fs.writeFileSync(RATES_FILE, JSON.stringify({
         shopName: "My AutoPrint Shop",
-        singleBW: 3, singleColor: 10,
-        duplexBW: 5, duplexColor: 18,
-        bookletBW: 6, bookletColor: 20
+        singleBW: 5, singleColor: 10,
+        duplexBW: 10, duplexColor: 15,
+        bookletBW: 10, bookletColor: 15
     }));
 }
 
