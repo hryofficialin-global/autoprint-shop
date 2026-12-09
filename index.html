@@ -15,7 +15,7 @@
         .label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
         .file-box { width: 100%; border: 2px dashed #60a5fa; border-radius: 10px; padding: 12px; background: #eff6ff; font-size: 13px; cursor: pointer; }
         .page-info { font-size: 12px; color: #4b5563; margin-top: 6px; display: none; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+        .grid-mode { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
         .mode-btn { border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 10px 6px; font-size: 12px; font-weight: 700; color: #374151; cursor: pointer; text-align: center; }
         .mode-btn span { display: block; font-size: 10px; font-weight: 400; color: #6b7280; margin-top: 2px; }
         .mode-btn.active { border: 2px solid #2563eb; background: #eff6ff; color: #1d4ed8; }
@@ -58,15 +58,12 @@
 
     <div>
         <label class="label">2. Print Type Chunein</label>
-        <div class="grid-3" id="printModeGrid">
+        <div class="grid-mode" id="printModeGrid">
             <button type="button" onclick="setMode('single')" id="btn-single" class="mode-btn active">
                 1-Sided<span>Normal Page</span>
             </button>
             <button type="button" onclick="setMode('duplex')" id="btn-duplex" class="mode-btn">
                 2-Sided<span>Front & Back</span>
-            </button>
-            <button type="button" onclick="setMode('booklet')" id="btn-booklet" class="mode-btn">
-                Booklet<span>Folded Book</span>
             </button>
         </div>
     </div>
@@ -165,7 +162,7 @@
 <script>
     let totalPages = 0;
     let printMode = 'single';
-    let rates = { singleBW: 3, singleColor: 10, duplexBW: 5, duplexColor: 18, bookletBW: 6, bookletColor: 20 };
+    let rates = { singleBW: 3, singleColor: 10, duplexBW: 5, duplexColor: 18 };
 
     function openModal(id) {
         document.getElementById(id).style.display = 'flex';
@@ -203,23 +200,20 @@
     function handleColorChange() {
         const color = document.getElementById('colorMode').value;
         const duplexBtn = document.getElementById('btn-duplex');
-        const bookletBtn = document.getElementById('btn-booklet');
         const grid = document.getElementById('printModeGrid');
 
         if (color === 'color') {
-            // Color print mein 2-Sided aur Booklet dono hide karein
+            // Color print mein 2-Sided hide karein
             duplexBtn.style.display = 'none';
-            bookletBtn.style.display = 'none';
             grid.style.gridTemplateColumns = '1fr';
             if (printMode !== 'single') {
                 setMode('single');
                 return;
             }
         } else {
-            // Black & White mein teeno options wapas dikhayein
+            // Black & White mein 1-Sided aur 2-Sided dono dikhayein
             duplexBtn.style.display = 'block';
-            bookletBtn.style.display = 'block';
-            grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+            grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
         }
         calculateBill();
     }
@@ -244,9 +238,6 @@
         } else if (printMode === 'duplex') {
             sheets = Math.ceil(totalPages / 2);
             amount = sheets * (color === 'bw' ? rates.duplexBW : rates.duplexColor);
-        } else if (printMode === 'booklet') {
-            sheets = Math.ceil(totalPages / 4);
-            amount = sheets * (color === 'bw' ? rates.bookletBW : rates.bookletColor);
         }
 
         document.getElementById('sheetInfo').innerText = (sheets * copies) + ' Sheets (' + printMode.toUpperCase() + ')';
