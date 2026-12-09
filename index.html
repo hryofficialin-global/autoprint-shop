@@ -19,7 +19,6 @@
         .mode-btn { border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 10px 6px; font-size: 12px; font-weight: 700; color: #374151; cursor: pointer; text-align: center; }
         .mode-btn span { display: block; font-size: 10px; font-weight: 400; color: #6b7280; margin-top: 2px; }
         .mode-btn.active { border: 2px solid #2563eb; background: #eff6ff; color: #1d4ed8; }
-        .mode-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f4f6; border-color: #e5e7eb; color: #9ca3af; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
         select, input[type="number"] { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; font-size: 13px; }
         .bill-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
@@ -204,20 +203,22 @@
     function handleColorChange() {
         const color = document.getElementById('colorMode').value;
         const duplexBtn = document.getElementById('btn-duplex');
+        const bookletBtn = document.getElementById('btn-booklet');
         const grid = document.getElementById('printModeGrid');
 
         if (color === 'color') {
-            // Color print mein 2-Sided (duplex) hide karein
+            // Color print mein 2-Sided aur Booklet dono hide karein
             duplexBtn.style.display = 'none';
-            grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
-            // Agar pehle se 2-Sided select tha toh automatic 1-Sided par shift karein
-            if (printMode === 'duplex') {
+            bookletBtn.style.display = 'none';
+            grid.style.gridTemplateColumns = '1fr';
+            if (printMode !== 'single') {
                 setMode('single');
                 return;
             }
         } else {
-            // Black & White mein 2-Sided wapas dikhayein
+            // Black & White mein teeno options wapas dikhayein
             duplexBtn.style.display = 'block';
+            bookletBtn.style.display = 'block';
             grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
         }
         calculateBill();
