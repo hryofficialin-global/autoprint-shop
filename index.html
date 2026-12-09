@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoPrint - Tanisha Cyber Service</title>
+    <title>Tanisha Cyber Cafe (Self Print Service)</title>
     <style>
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
         body { background: #f3f4f6; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
         .card { background: #ffffff; max-width: 420px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 24px; }
-        .header { border-bottom: 1px solid #e5e7eb; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
-        .header h1 { margin: 0; font-size: 20px; color: #1f2937; }
+        .header { border-bottom: 1px solid #e5e7eb; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .header h1 { margin: 0; font-size: 18px; color: #1f2937; line-height: 1.3; }
         .status { margin: 4px 0 0; font-size: 12px; color: #16a34a; font-weight: 600; }
-        .badge { background: #dbeafe; color: #1d4ed8; font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 600; }
+        .badge { background: #dbeafe; color: #1d4ed8; font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
         .label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
         .file-box { width: 100%; border: 2px dashed #60a5fa; border-radius: 10px; padding: 12px; background: #eff6ff; font-size: 13px; cursor: pointer; }
         .page-info { font-size: 12px; color: #4b5563; margin-top: 6px; display: none; }
@@ -44,7 +44,7 @@
 <div class="card">
     <div class="header">
         <div>
-            <h1 id="shopTitle">Tanisha Cyber Service</h1>
+            <h1 id="shopTitle">Tanisha Cyber Cafe (Self Print Service)</h1>
             <p class="status">● Printer Online</p>
         </div>
         <span class="badge">Main Shop</span>
@@ -109,7 +109,7 @@
         <h3>Contact Us</h3>
         <p>Kisi bhi print ya payment sahayata ke liye neeche diye gaye vivaran par sampark karein:</p>
         <p>
-            <strong>Business / Shop Name:</strong> Tanisha Cyber Service (Main Shop)<br>
+            <strong>Business / Shop Name:</strong> Tanisha Cyber Cafe (Self Print Service - Main Shop)<br>
             <strong>Phone / WhatsApp:</strong> +91 8383999399<br>
             <strong>Email:</strong> hryofficial.in@gmail.com<br>
             <strong>Address:</strong> Gali No 5, T Point, Satguru Enclave, Opp. Maruti Gate 1, Gurgaon, Haryana - 122015<br>
@@ -123,7 +123,7 @@
 <div id="privacyModal" class="modal-overlay" onclick="closeModal('privacyModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Privacy Policy</h3>
-        <p>Tanisha Cyber Service aapki privacy ka poora samman karta hai:</p>
+        <p>Tanisha Cyber Cafe aapki privacy ka poora samman karta hai:</p>
         <ul>
             <li><strong>File Security:</strong> Aapke dwara upload ki gayi PDF files ka upyog sirf printing ke liye kiya jata hai aur print hone ke baad unhein server se delete kar diya jata hai.</li>
             <li><strong>Payment Safety:</strong> Sabhi online payments Cashfree Payment Gateway ke surakshit aur encrypted madhyam se kiye jate hain. Hum aapke card ya UPI details store nahi karte.</li>
@@ -175,7 +175,7 @@
         try {
             const res = await fetch('/api/rates');
             rates = await res.json();
-            if (rates.shopName) {
+            if (rates.shopName && rates.shopName !== 'My AutoPrint Shop') {
                 document.getElementById('shopTitle').innerText = rates.shopName;
             }
         } catch (e) {}
