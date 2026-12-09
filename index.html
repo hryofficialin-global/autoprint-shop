@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoPrint - QR Instant Print</title>
+    <title>AutoPrint - Tanisha Cyber Service</title>
     <style>
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: #f3f4f6; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        body { background: #f3f4f6; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
         .card { background: #ffffff; max-width: 420px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 24px; }
         .header { border-bottom: 1px solid #e5e7eb; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
         .header h1 { margin: 0; font-size: 20px; color: #1f2937; }
@@ -27,6 +27,16 @@
         .price { font-size: 26px; font-weight: 800; color: #111827; }
         .pay-btn { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
         .pay-btn:disabled { background: #d1d5db; cursor: not-allowed; }
+        
+        /* Footer & Policy Modal Styles */
+        .footer { max-width: 420px; width: 100%; text-align: center; margin-top: 16px; font-size: 12px; color: #6b7280; line-height: 1.8; }
+        .footer a { color: #2563eb; text-decoration: none; font-weight: 500; margin: 0 6px; cursor: pointer; }
+        .footer a:hover { text-decoration: underline; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
+        .modal-box { background: #fff; padding: 22px; border-radius: 14px; max-width: 420px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-box h3 { margin-top: 0; color: #1f2937; font-size: 18px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+        .modal-box p, .modal-box li { font-size: 13px; color: #4b5563; line-height: 1.6; }
+        .close-btn { width: 100%; margin-top: 14px; padding: 10px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -34,7 +44,7 @@
 <div class="card">
     <div class="header">
         <div>
-            <h1 id="shopTitle">My AutoPrint Shop</h1>
+            <h1 id="shopTitle">Tanisha Cyber Service</h1>
             <p class="status">● Printer Online</p>
         </div>
         <span class="badge">Shop #101</span>
@@ -88,16 +98,89 @@
     </button>
 </div>
 
+<!-- Footer Links for Payment Gateway Compliance -->
+<div class="footer">
+    <a onclick="openModal('contactModal')">Contact Us</a> |
+    <a onclick="openModal('privacyModal')">Privacy Policy</a> |
+    <a onclick="openModal('termsModal')">Terms & Conditions</a> |
+    <a onclick="openModal('refundModal')">Refund Policy</a>
+</div>
+
+<!-- 1. Contact Us Modal -->
+<div id="contactModal" class="modal-overlay" onclick="closeModal('contactModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3>Contact Us</h3>
+        <p>Kisi bhi print ya payment sahayata ke liye neeche diye gaye vivaran par sampark karein:</p>
+        <p>
+            <strong>Business / Shop Name:</strong> Tanisha Cyber Service (Shop #101)<br>
+            <strong>Phone / WhatsApp:</strong> +91 8383999399<br>
+            <strong>Email:</strong> hryofficial.in@gmail.com<br>
+            <strong>Address:</strong> Gali No 5, T Point, Satguru Enclave, Opp. Maruti Gate 1, Gurgaon, Haryana - 122015<br>
+            <strong>Working Hours:</strong> 9:00 AM – 8:00 PM (Mon - Sun)
+        </p>
+        <button class="close-btn" onclick="closeModal('contactModal')">Close</button>
+    </div>
+</div>
+
+<!-- 2. Privacy Policy Modal -->
+<div id="privacyModal" class="modal-overlay" onclick="closeModal('privacyModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3>Privacy Policy</h3>
+        <p>Tanisha Cyber Service aapki privacy ka poora samman karta hai:</p>
+        <ul>
+            <li><strong>File Security:</strong> Aapke dwara upload ki gayi PDF files ka upyog sirf printing ke liye kiya jata hai aur print hone ke baad unhein server se delete kar diya jata hai.</li>
+            <li><strong>Payment Safety:</strong> Sabhi online payments Cashfree Payment Gateway ke surakshit aur encrypted madhyam se kiye jate hain. Hum aapke card ya UPI details store nahi karte.</li>
+            <li><strong>Data Sharing:</strong> Hum aapka koi bhi data kisi third-party ko nahi bechte ya share nahi karte.</li>
+        </ul>
+        <button class="close-btn" onclick="closeModal('privacyModal')">Close</button>
+    </div>
+</div>
+
+<!-- 3. Terms & Conditions Modal -->
+<div id="termsModal" class="modal-overlay" onclick="closeModal('termsModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3>Terms & Conditions</h3>
+        <ul>
+            <li>Print order dene se pehle apni PDF file, page count, color mode aur copies ki janch khud karein.</li>
+            <li>Kisi bhi gair-kanooni (illegal) ya copyright-violating document ko print karna mana hai.</li>
+            <li>Payment safal (successful) hone ke turant baad printing prakriya shuru ho jati hai.</li>
+        </ul>
+        <button class="close-btn" onclick="closeModal('termsModal')">Close</button>
+    </div>
+</div>
+
+<!-- 4. Refund & Cancellation Policy Modal -->
+<div id="refundModal" class="modal-overlay" onclick="closeModal('refundModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3>Refund & Cancellation Policy</h3>
+        <ul>
+            <li><strong>Cancellation:</strong> Kyunki printing payment ke turant baad auto-start ho jati hai, isliye ek baar order place hone ke baad cancel nahi kiya ja sakta.</li>
+            <li><strong>Refund Eligibility:</strong> Yadi aapke account se paise kat jate hain lekin technical kharabi ya printer error ke karan print nahi nikalta, toh 100% refund diya jayega.</li>
+            <li><strong>Refund Timeline:</strong> Approved refunds 5 se 7 working days ke andar aapke original payment mode mein wapas aa jayenge.</li>
+        </ul>
+        <button class="close-btn" onclick="closeModal('refundModal')">Close</button>
+    </div>
+</div>
+
 <script>
     let totalPages = 0;
     let printMode = 'single';
     let rates = { singleBW: 3, singleColor: 10, duplexBW: 5, duplexColor: 18, bookletBW: 6, bookletColor: 20 };
 
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
     async function fetchRates() {
         try {
             const res = await fetch('/api/rates');
             rates = await res.json();
-            document.getElementById('shopTitle').innerText = rates.shopName;
+            if (rates.shopName) {
+                document.getElementById('shopTitle').innerText = rates.shopName;
+            }
         } catch (e) {}
     }
     fetchRates();
