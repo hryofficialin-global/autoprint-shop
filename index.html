@@ -248,6 +248,7 @@
         formData.append('file', fileInput.files[0]);
         formData.append('shopId', 'SHOP_101');
         formData.append('printType', printMode);
+        formData.append('colorMode', document.getElementById('colorMode').value);
         formData.append('copies', document.getElementById('copies').value);
 
         document.getElementById('payBtn').innerText = "Sending to Printer...";
