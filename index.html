@@ -223,23 +223,36 @@
         calculateBill();
     }
 
-    function calculateBill() {
+   function calculateBill() {
         if (totalPages === 0) return;
         const color = document.getElementById('colorMode').value;
         const copies = parseInt(document.getElementById('copies').value) || 1;
+        const effectivePages = totalPages * copies;
 
-        let sheets = 0, amount = 0;
+        let sheets = 0, ratePerUnit = 0;
 
         if (printMode === 'single') {
             sheets = totalPages;
-            amount = sheets * (color === 'bw' ? rates.singleBW : rates.singleColor);
-        } else if (printMode === 'duplex') {
+            if (color === 'bw') {
+                if (effectivePages <= 20) ratePerUnit = 5;
+                else if (effectivePages <= 50) ratePerUnit = 4;
+                else ratePerUnit = 3;
+            } else {
+                ratePerUnit = (effectivePages <= 10) ? 10 : 5;
+            }
+        } else {
             sheets = Math.ceil(totalPages / 2);
-            amount = sheets * (color === 'bw' ? rates.duplexBW : rates.duplexColor);
+            if (color === 'bw') {
+                if (effectivePages <= 20) ratePerUnit = 10;
+                else if (effectivePages <= 50) ratePerUnit = 6;
+                else ratePerUnit = 5;
+            } else {
+                ratePerUnit = (effectivePages <= 10) ? 15 : 10;
+            }
         }
 
         document.getElementById('sheetInfo').innerText = (sheets * copies) + ' Sheets (' + printMode.toUpperCase() + ')';
-        document.getElementById('totalPrice').innerText = amount * copies;
+        document.getElementById('totalPrice').innerText = (sheets * ratePerUnit) * copies;
     }
 
     async function sendToPrint() {
