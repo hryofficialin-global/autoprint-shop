@@ -227,32 +227,53 @@
         if (totalPages === 0) return;
         const color = document.getElementById('colorMode').value;
         const copies = parseInt(document.getElementById('copies').value) || 1;
-        const effectivePages = totalPages * copies;
 
-        let sheets = 0, ratePerUnit = 0;
+        let sheetsPerCopy = (printMode === 'single') ? totalPages : Math.ceil(totalPages / 2);
+        let totalUnits = sheetsPerCopy * copies; // Total pages (1-sided) ya total sheets (2-sided)
+        let totalAmount = 0;
 
         if (printMode === 'single') {
-            sheets = totalPages;
             if (color === 'bw') {
-                if (effectivePages <= 20) ratePerUnit = 5;
-                else if (effectivePages <= 50) ratePerUnit = 4;
-                else ratePerUnit = 3;
+                // 1-20 pages @ ₹5 | 21-50 pages @ ₹4 | 50+ pages @ ₹3
+                if (totalUnits <= 20) {
+                    totalAmount = totalUnits * 5;
+                } else if (totalUnits <= 50) {
+                    totalAmount = (20 * 5) + ((totalUnits - 20) * 4);
+                } else {
+                    totalAmount = (20 * 5) + (30 * 4) + ((totalUnits - 50) * 3);
+                }
             } else {
-                ratePerUnit = (effectivePages <= 10) ? 10 : 5;
+                // Color 1-Sided: 1-10 pages @ ₹10 | 10+ pages @ ₹5
+                if (totalUnits <= 10) {
+                    totalAmount = totalUnits * 10;
+                } else {
+                    totalAmount = (10 * 10) + ((totalUnits - 10) * 5);
+                }
             }
         } else {
-            sheets = Math.ceil(totalPages / 2);
+            // 2-Sided Calculation (Sheet ke hisab se ya Page ke hisab se)
+            // Note: Agar aap 20 pages (10 sheets) tak ₹10/sheet rakhna chahte hain:
+            let totalPagesAll = totalPages * copies;
             if (color === 'bw') {
-                if (effectivePages <= 20) ratePerUnit = 10;
-                else if (effectivePages <= 50) ratePerUnit = 6;
-                else ratePerUnit = 5;
+                if (totalPagesAll <= 20) {
+                    totalAmount = Math.ceil(totalPagesAll / 2) * 10;
+                } else if (totalPagesAll <= 50) {
+                    totalAmount = (10 * 10) + (Math.ceil((totalPagesAll - 20) / 2) * 6);
+                } else {
+                    totalAmount = (10 * 10) + (15 * 6) + (Math.ceil((totalPagesAll - 50) / 2) * 5);
+                }
             } else {
-                ratePerUnit = (effectivePages <= 10) ? 15 : 10;
+                // Color 2-Sided: 1-10 pages (5 sheets) @ ₹15/sheet | 10+ pages @ ₹10/sheet
+                if (totalPagesAll <= 10) {
+                    totalAmount = Math.ceil(totalPagesAll / 2) * 15;
+                } else {
+                    totalAmount = (5 * 15) + (Math.ceil((totalPagesAll - 10) / 2) * 10);
+                }
             }
         }
 
-        document.getElementById('sheetInfo').innerText = (sheets * copies) + ' Sheets (' + printMode.toUpperCase() + ')';
-        document.getElementById('totalPrice').innerText = (sheets * ratePerUnit) * copies;
+        document.getElementById('sheetInfo').innerText = totalUnits + ' Sheets (' + printMode.toUpperCase() + ')';
+        document.getElementById('totalPrice').innerText = totalAmount;
     }
 
     async function sendToPrint() {
