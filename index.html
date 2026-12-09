@@ -77,7 +77,7 @@
             </select>
         </div>
         <div>
-            <label class="label">Copies</label>
+            <label class="label">Copies (SET)</label>
             <input type="number" id="copies" value="1" min="1" max="50" onchange="calculateBill()">
         </div>
     </div>
@@ -203,7 +203,6 @@
         const grid = document.getElementById('printModeGrid');
 
         if (color === 'color') {
-            // Color print mein 2-Sided hide karein
             duplexBtn.style.display = 'none';
             grid.style.gridTemplateColumns = '1fr';
             if (printMode !== 'single') {
@@ -211,7 +210,6 @@
                 return;
             }
         } else {
-            // Black & White mein 1-Sided aur 2-Sided dono dikhayein
             duplexBtn.style.display = 'block';
             grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
         }
