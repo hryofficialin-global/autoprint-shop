@@ -55,10 +55,10 @@
         </div>
         <span class="badge">Main Shop</span>
     </div>
-    <div class="offer-banner">🎉 Bulk Offer: Ek sath jyada PDF upload karein aur 20+ / 50+ pages par extra discount paayein!</div>
+    <div class="offer-banner">🎉 Bulk Offer: Ek sath jyada PDF ya Photo upload karein aur 20+ / 50+ pages par discount paayein!</div>
     <div style="margin-bottom: 18px;">
-        <label class="label">1. Apni PDF Files Chunein (Ek ya Ek se Jyada)</label>
-        <input type="file" id="pdfFile" accept="application/pdf" multiple class="file-box">
+        <label class="label">1. Apni PDF ya Photo Chunein (JPG, PNG, PDF)</label>
+        <input type="file" id="pdfFile" accept="application/pdf,image/jpeg,image/png,image/jpg" multiple class="file-box">
         <div id="fileList" class="file-list"></div>
         <p id="pageInfo" class="page-info">Total Files: <strong id="fileCount">0</strong> | Total Pages: <strong id="pageCount">0</strong></p>
     </div>
@@ -105,14 +105,14 @@
 <div id="privacyModal" class="modal-overlay" onclick="closeModal('privacyModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Privacy Policy</h3>
-        <ul><li><strong>File Security:</strong> PDF files ka upyog sirf printing ke liye hota hai aur baad mein delete kar di jati hain.</li><li><strong>Payment Safety:</strong> Sabhi payments Cashfree Payment Gateway ke surakshit madhyam se hoti hain.</li></ul>
+        <ul><li><strong>File Security:</strong> PDF aur Photos ka upyog sirf printing ke liye hota hai aur baad mein delete kar di jati hain.</li><li><strong>Payment Safety:</strong> Sabhi payments Cashfree Payment Gateway ke surakshit madhyam se hoti hain.</li></ul>
         <button class="close-btn" onclick="closeModal('privacyModal')">Close</button>
     </div>
 </div>
 <div id="termsModal" class="modal-overlay" onclick="closeModal('termsModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Terms & Conditions</h3>
-        <ul><li>Print order dene se pehle PDF file, page count aur copies ki janch khud karein.</li><li>Payment ke turant baad printing shuru ho jati hai.</li></ul>
+        <ul><li>Print order dene se pehle file, page count aur copies ki janch khud karein.</li><li>Payment ke turant baad printing shuru ho jati hai.</li></ul>
         <button class="close-btn" onclick="closeModal('termsModal')">Close</button>
     </div>
 </div>
@@ -135,8 +135,14 @@
     document.getElementById('pdfFile').addEventListener('change', async function(e) {
         const newFiles = Array.from(e.target.files);
         for (const file of newFiles) {
-            const pages = await countPDFPages(file);
-            selectedFiles.push({ file, pages });
+            if (file.type === 'application/pdf') {
+                const pages = await countPDFPages(file);
+                selectedFiles.push({ file, pages, isImage: false });
+            } else if (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/jpg') {
+                selectedFiles.push({ file, pages: 1, isImage: true });
+            } else {
+                alert(file.name + " support nahi karta. Sirf PDF, JPG ya PNG chunein.");
+            }
         }
         e.target.value = '';
         renderFileList();
@@ -180,9 +186,10 @@
         let listHTML = '';
         selectedFiles.forEach((item, index) => {
             totalPages += item.pages;
+            const icon = item.isImage ? '🖼️' : '📄';
             listHTML += `
                 <div class="file-item">
-                    <span class="file-name" title="${item.file.name}">📄 ${item.file.name}</span>
+                    <span class="file-name" title="${item.file.name}">${icon} ${item.file.name}</span>
                     <div class="file-actions">
                         <strong>${item.pages}p</strong>
                         <button type="button" class="btn-mini btn-prev" onclick="previewPDF(${index})">👁️ View</button>
@@ -266,7 +273,7 @@
         formData.append('printType', printMode);
         formData.append('copies', document.getElementById('copies').value);
 
-        document.getElementById('payBtn').innerText = "Merging & Sending to Printer...";
+        document.getElementById('payBtn').innerText = "Converting & Sending to Printer...";
         document.getElementById('payBtn').disabled = true;
         try {
             const res = await fetch('/api/print-order', { method: 'POST', body: formData });
