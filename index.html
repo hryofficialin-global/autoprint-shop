@@ -695,12 +695,31 @@
             const res = await fetch('/api/print-order', { method: 'POST', body: formData });
             const data = await res.json();
             alert(data.message);
+
+            if (data.success) {
+                if (activeTab === 'doc') {
+                    docItems = [];
+                    document.getElementById('docCopies').value = 1;
+                    renderDocList();
+                } else {
+                    idCardList = [];
+                    tempFrontDataUrl = null;
+                    tempBackDataUrl = null;
+                    document.getElementById('frontSlotPreview').innerHTML = `<span>➕ Front Side Photo</span><span style="font-size:10px; color:#64748b; font-weight:400;">Click karke chunein</span>`;
+                    document.getElementById('backSlotPreview').innerHTML = `<span>➕ Back Side Photo</span><span style="font-size:10px; color:#64748b; font-weight:400;">Click karke chunein</span>`;
+                    renderIdList();
+                }
+            }
         } catch (err) {
             console.error(err);
+            alert("Print file taiyar karne mein error aaya!");
+        }
+
         btn.innerText = "Pay & Auto Print Karein";
-        btn.disabled = false;
+        if ((activeTab === 'doc' && docItems.length > 0) || (activeTab === 'id' && idCardList.length > 0)) {
+            btn.disabled = false;
+        }
     }
-}
 </script>
 </body>
 </html>
