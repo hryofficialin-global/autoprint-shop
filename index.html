@@ -440,15 +440,6 @@
         document.getElementById('docPageInfo').style.display = 'block';
         calculateDocBill();
     }
-        });
-        if (!skipInputRebuild) listDiv.innerHTML = html;
-        listDiv.style.display = 'block';
-        document.getElementById('docFileCount').innerText = docItems.length;
-        document.getElementById('docPageCount').innerText = totalSelectedPages;
-        document.getElementById('docPageInfo').style.display = 'block';
-        calculateDocBill();
-    }
-
     function handleDocColorChange() {
         const color = document.getElementById('docColorMode').value;
         const duplexBtn = document.getElementById('btn-duplex');
