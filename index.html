@@ -225,10 +225,6 @@
         <button class="ctrl-btn" style="width:100%; background:#2563eb; color:#fff;" onclick="closeModal('refundModal')">Close</button>
     </div>
 </div>
-<link rel="stylesheet" href="https://cloudflare.com">
-<script src="https://cloudflare.com"></script>
-<script src="https://cloudflare.com"></script>
-
 <script>
     let activeTab = 'doc';
     let docItems = [];
@@ -449,3 +445,219 @@
             } else {
                 if (pagesPerSet <= 10) totalAmount += pagesPerSet * 10;
                 else totalAmount += (10 * 10) + ((pagesPerSet - 10) * 5);
+                totalAmount += extraCopies * pagesPerSet * 5;
+            }
+        } else {
+            const sheetsPerSet = Math.ceil(pagesPerSet / 2);
+            if (pagesPerSet <= 20) totalAmount += sheetsPerSet * 10;
+            else if (pagesPerSet <= 50) totalAmount += (10 * 10) + (Math.ceil((pagesPerSet - 20) / 2) * 6);
+            else totalAmount += (10 * 10) + (15 * 6) + (Math.ceil((pagesPerSet - 50) / 2) * 5);
+            totalAmount += extraCopies * sheetsPerSet * 5;
+        }
+        const totalSheets = (printMode === 'single' ? pagesPerSet : Math.ceil(pagesPerSet / 2)) * copies;
+        document.getElementById('sheetInfo').innerText = `${totalSheets} Sheets (${printMode.toUpperCase()}) | ${copies} Set`;
+        document.getElementById('totalPrice').innerText = totalAmount;
+        document.getElementById('discountBadge').style.display = (extraCopies > 0 || pagesPerSet > 20 || (color === 'color' && pagesPerSet > 10)) ? 'block' : 'none';
+        document.getElementById('payBtn').disabled = false;
+    }
+
+    function setIdSideType(type) {
+        idSideType = type;
+        document.getElementById('btn-id-double').classList.toggle('active', type === 'double');
+        document.getElementById('btn-id-single').classList.toggle('active', type === 'single');
+        const backSlot = document.getElementById('backSlotPreview');
+        const grid = document.getElementById('idUploadGrid');
+        if (type === 'single') {
+            backSlot.style.display = 'none';
+            grid.style.gridTemplateColumns = '1fr';
+        } else {
+            backSlot.style.display = 'flex';
+            grid.style.gridTemplateColumns = '1fr 1fr';
+        }
+    }
+
+    function setIdLayout(layout) {
+        idLayout = layout;
+        document.getElementById('btn-layout-tb').classList.toggle('active', layout === 'top-bottom');
+        document.getElementById('btn-layout-sb').classList.toggle('active', layout === 'side-by-side');
+    }
+
+    async function handleIdImageSelect(e, side) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const dataUrl = await fileToDataUrl(file);
+        e.target.value = '';
+        openCropper(dataUrl, 85.6 / 54, (croppedUrl) => {
+            if (side === 'front') {
+                tempFrontDataUrl = croppedUrl;
+                document.getElementById('frontSlotPreview').innerHTML = `<img src="${croppedUrl}"><span style="font-size:10px; color:#16a34a;">✅ Front Ready (Click to change)</span>`;
+            } else {
+                tempBackDataUrl = croppedUrl;
+                document.getElementById('backSlotPreview').innerHTML = `<img src="${croppedUrl}"><span style="font-size:10px; color:#16a34a;">✅ Back Ready (Click to change)</span>`;
+            }
+        });
+    }
+
+    function addIdCardToList() {
+        if (!tempFrontDataUrl) return alert("Pehle Front Side ki photo upload aur crop karein!");
+        if (idSideType === 'double' && !tempBackDataUrl) return alert("Back Side ki photo bhi upload aur crop karein!");
+
+        idCardList.push({
+            sideType: idSideType,
+            frontUrl: tempFrontDataUrl,
+            backUrl: idSideType === 'double' ? tempBackDataUrl : null,
+            copies: 1
+        });
+
+        tempFrontDataUrl = null;
+        tempBackDataUrl = null;
+        document.getElementById('frontSlotPreview').innerHTML = `<span>➕ Front Side Photo</span><span style="font-size:10px; color:#64748b; font-weight:400;">Click karke chunein</span>`;
+        document.getElementById('backSlotPreview').innerHTML = `<span>➕ Back Side Photo</span><span style="font-size:10px; color:#64748b; font-weight:400;">Click karke chunein</span>`;
+        renderIdList();
+    }
+
+    function updateIdCopies(index, val) {
+        idCardList[index].copies = Math.max(1, parseInt(val) || 1);
+        calculateIdBill();
+    }
+
+    function removeIdCard(index) {
+        idCardList.splice(index, 1);
+        renderIdList();
+    }
+        function renderIdList() {
+        const listDiv = document.getElementById('idCardList');
+        if (idCardList.length === 0) {
+            listDiv.style.display = 'none';
+            calculateIdBill();
+            return;
+        }
+        let html = '';
+        idCardList.forEach((item, idx) => {
+            const label = item.sideType === 'double' ? 'Front + Back ID' : 'Single Side ID';
+            html += `
+                <div class="file-item">
+                    <div class="file-top">
+                        <span class="file-name">🪪 ID #${idx + 1} (${label})</span>
+                        <div class="file-actions">
+                            <span style="font-size:11px;">Copies:</span>
+                            <input type="number" value="${item.copies}" min="1" max="50" style="width:52px; padding:3px 6px;" onchange="updateIdCopies(${idx}, this.value)">
+                            <button type="button" class="btn-mini btn-del" onclick="removeIdCard(${idx})">❌</button>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        listDiv.innerHTML = html;
+        listDiv.style.display = 'block';
+        calculateIdBill();
+    }
+
+    function calculateIdBill() {
+        if (idCardList.length === 0) {
+            document.getElementById('sheetInfo').innerText = '0 ID Cards selected';
+            document.getElementById('totalPrice').innerText = '0';
+            document.getElementById('discountBadge').style.display = 'none';
+            document.getElementById('payBtn').disabled = true;
+            return;
+        }
+
+        const color = document.getElementById('idColorMode').value;
+        const firstRate = color === 'bw' ? 10 : 15;
+        const extraRate = color === 'bw' ? 3 : 10;
+
+        let totalAmount = 0;
+        let totalCopiesAll = 0;
+        let hasExtra = false;
+
+        idCardList.forEach(item => {
+            totalCopiesAll += item.copies;
+            totalAmount += firstRate;
+            if (item.copies > 1) {
+                totalAmount += (item.copies - 1) * extraRate;
+                hasExtra = true;
+            }
+        });
+
+        document.getElementById('sheetInfo').innerText = `${idCardList.length} ID Card(s) | Total ${totalCopiesAll} Copies`;
+        document.getElementById('totalPrice').innerText = totalAmount;
+        document.getElementById('discountBadge').style.display = hasExtra ? 'block' : 'none';
+        document.getElementById('payBtn').disabled = false;
+    }
+
+    async function processAndPrint() {
+        const btn = document.getElementById('payBtn');
+        btn.disabled = true;
+        btn.innerText = "Preparing Print PDF...";
+
+        try {
+            const finalPdf = await PDFLib.PDFDocument.create();
+            const A4_W = 595.28, A4_H = 841.89;
+            let copiesToSend = 1;
+
+            if (activeTab === 'doc') {
+                copiesToSend = Math.max(1, parseInt(document.getElementById('docCopies').value) || 1);
+                for (const item of docItems) {
+                    if (item.type === 'pdf') {
+                        const bytes = await item.file.arrayBuffer();
+                        const srcPdf = await PDFLib.PDFDocument.load(bytes);
+                        const pageIndices = item.selectedPages.map(p => p - 1);
+                        const copied = await finalPdf.copyPages(srcPdf, pageIndices);
+                        copied.forEach(p => finalPdf.addPage(p));
+                    } else {
+                        const imgBytes = await fetch(item.dataUrl).then(r => r.arrayBuffer());
+                        const img = await finalPdf.embedJpg(imgBytes);
+                        const page = finalPdf.addPage([A4_W, A4_H]);
+                        const scale = Math.min((A4_W - 40) / img.width, (A4_H - 40) / img.height);
+                        const w = img.width * scale, h = img.height * scale;
+                        page.drawImage(img, { x: (A4_W - w) / 2, y: (A4_H - h) / 2, width: w, height: h });
+                    }
+                }
+            } else {
+                const ID_W = 242, ID_H = 153;
+                for (const item of idCardList) {
+                    const frontBytes = await fetch(item.frontUrl).then(r => r.arrayBuffer());
+                    const frontImg = await finalPdf.embedJpg(frontBytes);
+                    const backImg = item.backUrl ? await finalPdf.embedJpg(await fetch(item.backUrl).then(r => r.arrayBuffer())) : null;
+
+                    for (let c = 0; c < item.copies; c++) {
+                        const page = finalPdf.addPage([A4_W, A4_H]);
+                        if (item.sideType === 'single') {
+                            page.drawImage(frontImg, { x: (A4_W - ID_W) / 2, y: A4_H - ID_H - 60, width: ID_W, height: ID_H });
+                        } else if (idLayout === 'top-bottom') {
+                            const x = (A4_W - ID_W) / 2;
+                            page.drawImage(frontImg, { x, y: A4_H - ID_H - 50, width: ID_W, height: ID_H });
+                            page.drawImage(backImg, { x, y: A4_H - (ID_H * 2) - 80, width: ID_W, height: ID_H });
+                        } else {
+                            const gap = 20;
+                            const startX = (A4_W - (ID_W * 2 + gap)) / 2;
+                            const y = A4_H - ID_H - 60;
+                            page.drawImage(frontImg, { x: startX, y, width: ID_W, height: ID_H });
+                            page.drawImage(backImg, { x: startX + ID_W + gap, y, width: ID_W, height: ID_H });
+                        }
+                    }
+                }
+            }
+
+            const pdfBytes = await finalPdf.save();
+            const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+            const formData = new FormData();
+            formData.append('files', pdfBlob, 'print_job.pdf');
+            formData.append('shopId', 'SHOP_101');
+            formData.append('printType', activeTab === 'doc' ? printMode : 'single');
+            formData.append('copies', copiesToSend);
+
+            btn.innerText = "Sending to Printer...";
+            const res = await fetch('/api/print-order', { method: 'POST', body: formData });
+            const data = await res.json();
+            alert(data.message);
+        } catch (err) {
+            console.error(err);
+            alert("Print file taiyar karne mein error aaya!");
+        }
+
+        btn.innerText = "Pay & Auto Print Karein";
+        btn.disabled = false;
+    }
+</script>
+</body>
+</html>
