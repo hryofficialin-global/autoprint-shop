@@ -41,13 +41,36 @@ app.post('/api/rates', (req, res) => {
     res.json({ success: true, message: "Naye rates save ho gaye!" });
 });
 
-async function mergePDFs(filePaths) {
+async function mergeFilesToPDF(files) {
     const mergedPdf = await PDFDocument.create();
-    for (const filePath of filePaths) {
-        const pdfBytes = fs.readFileSync(filePath);
-        const pdf = await PDFDocument.load(pdfBytes);
-        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-        copiedPages.forEach((page) => mergedPdf.addPage(page));
+    const A4_WIDTH = 595.28;
+    const A4_HEIGHT = 841.89;
+    const MARGIN = 20;
+
+    for (const file of files) {
+        const fileBytes = fs.readFileSync(file.path);
+
+        if (file.mimetype === 'application/pdf') {
+            const pdf = await PDFDocument.load(fileBytes);
+            const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+            copiedPages.forEach((page) => mergedPdf.addPage(page));
+        } else if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/jpg' || file.mimetype === 'image/png') {
+            const image = file.mimetype === 'image/png'
+                ? await mergedPdf.embedPng(fileBytes)
+                : await mergedPdf.embedJpg(fileBytes);
+
+            const page = mergedPdf.addPage([A4_WIDTH, A4_HEIGHT]);
+            const maxW = A4_WIDTH - (MARGIN * 2);
+            const maxH = A4_HEIGHT - (MARGIN * 2);
+            const scale = Math.min(maxW / image.width, maxH / image.height);
+
+            const drawW = image.width * scale;
+            const drawH = image.height * scale;
+            const x = (A4_WIDTH - drawW) / 2;
+            const y = (A4_HEIGHT - drawH) / 2;
+
+            page.drawImage(image, { x, y, width: drawW, height: drawH });
+        }
     }
     return mergedPdf;
 }
@@ -82,15 +105,14 @@ async function createBookletFromDoc(srcDoc, outputPath) {
     fs.writeFileSync(outputPath, await outDoc.save());
 }
 
-app.post('/api/print-order', upload.array('files', 20), async (req, res) => {
+app.post('/api/print-order', upload.array('files', 30), async (req, res) => {
     try {
         const { shopId, printType, copies } = req.body;
         if (!req.files || req.files.length === 0) {
-            return res.status(400).json({ success: false, message: "Koi PDF file nahi mili." });
+            return res.status(400).json({ success: false, message: "Koi file nahi mili." });
         }
 
-        const filePaths = req.files.map(f => f.path);
-        const mergedDoc = await mergePDFs(filePaths);
+        const mergedDoc = await mergeFilesToPDF(req.files);
 
         const finalFileName = `final_${Date.now()}.pdf`;
         const finalPath = `uploads/${finalFileName}`;
@@ -101,7 +123,7 @@ app.post('/api/print-order', upload.array('files', 20), async (req, res) => {
             fs.writeFileSync(finalPath, await mergedDoc.save());
         }
 
-        filePaths.forEach(p => { if (fs.existsSync(p)) fs.unlinkSync(p); });
+        req.files.forEach(f => { if (fs.existsSync(f.path)) fs.unlinkSync(f.path); });
 
         const hostUrl = req.get('host').includes('localhost')
             ? `http://${req.get('host')}`
@@ -113,9 +135,10 @@ app.post('/api/print-order', upload.array('files', 20), async (req, res) => {
             copies: parseInt(copies) || 1
         });
 
-        res.json({ success: true, message: "Order mil gaya! Sabhi PDF ek sath print ke liye bhej di gayi hain." });
+        res.json({ success: true, message: "Order mil gaya! Sabhi PDF aur Photos print ke liye bhej di gayi hain." });
     } catch (err) {
-        res.status(500).json({ success: false, message: "Error aaya." });
+        console.error(err);
+        res.status(500).json({ success: false, message: "File process karne mein error aaya." });
     }
 });
 
