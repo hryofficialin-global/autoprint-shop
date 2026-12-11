@@ -11,7 +11,9 @@ app.use(cors());
 app.use(express.json());
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
+
 const ADMIN_PASSWORD = process.env.ADMIN_PASS;
+
 if (!fs.existsSync('uploads')) fs.mkdirSync('uploads');
 
 const RATES_FILE = 'rates.json';
@@ -30,23 +32,28 @@ app.get('/api/rates', (req, res) => {
     res.json(JSON.parse(fs.readFileSync(RATES_FILE)));
 });
 
-// पासवर्ड प्रोटेक्शन के साथ रेट अपडेट रूट
 app.post('/api/rates', (req, res) => {
     const { password, ...newRates } = req.body;
-
     if (password !== ADMIN_PASSWORD) {
         return res.status(401).json({ success: false, message: "Galat Password! Rate change nahi hue." });
     }
-
     fs.writeFileSync(RATES_FILE, JSON.stringify(newRates));
     res.json({ success: true, message: "Naye rates save ho gaye!" });
 });
 
-async function createBookletPDF(inputPath, outputPath) {
-    const existingPdfBytes = fs.readFileSync(inputPath);
-    const srcDoc = await PDFDocument.load(existingPdfBytes);
-    const outDoc = await PDFDocument.create();
+async function mergePDFs(filePaths) {
+    const mergedPdf = await PDFDocument.create();
+    for (const filePath of filePaths) {
+        const pdfBytes = fs.readFileSync(filePath);
+        const pdf = await PDFDocument.load(pdfBytes);
+        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+        copiedPages.forEach((page) => mergedPdf.addPage(page));
+    }
+    return mergedPdf;
+}
 
+async function createBookletFromDoc(srcDoc, outputPath) {
+    const outDoc = await PDFDocument.create();
     let totalPages = srcDoc.getPageCount();
     while (totalPages % 4 !== 0) {
         srcDoc.addPage();
@@ -75,19 +82,26 @@ async function createBookletPDF(inputPath, outputPath) {
     fs.writeFileSync(outputPath, await outDoc.save());
 }
 
-app.post('/api/print-order', upload.single('file'), async (req, res) => {
+app.post('/api/print-order', upload.array('files', 20), async (req, res) => {
     try {
         const { shopId, printType, copies } = req.body;
-        const inputPath = req.file.path;
+        if (!req.files || req.files.length === 0) {
+            return res.status(400).json({ success: false, message: "Koi PDF file nahi mili." });
+        }
+
+        const filePaths = req.files.map(f => f.path);
+        const mergedDoc = await mergePDFs(filePaths);
+
         const finalFileName = `final_${Date.now()}.pdf`;
         const finalPath = `uploads/${finalFileName}`;
 
         if (printType === 'booklet') {
-            await createBookletPDF(inputPath, finalPath);
+            await createBookletFromDoc(mergedDoc, finalPath);
         } else {
-            fs.copyFileSync(inputPath, finalPath);
+            fs.writeFileSync(finalPath, await mergedDoc.save());
         }
-        fs.unlinkSync(inputPath);
+
+        filePaths.forEach(p => { if (fs.existsSync(p)) fs.unlinkSync(p); });
 
         const hostUrl = req.get('host').includes('localhost')
             ? `http://${req.get('host')}`
@@ -99,7 +113,7 @@ app.post('/api/print-order', upload.single('file'), async (req, res) => {
             copies: parseInt(copies) || 1
         });
 
-        res.json({ success: true, message: "Order mil gaya! Print command printer ko bhej di gayi hai." });
+        res.json({ success: true, message: "Order mil gaya! Sabhi PDF ek sath print ke liye bhej di gayi hain." });
     } catch (err) {
         res.status(500).json({ success: false, message: "Error aaya." });
     }
