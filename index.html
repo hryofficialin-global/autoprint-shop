@@ -12,9 +12,13 @@
         .header h1 { margin: 0; font-size: 18px; color: #1f2937; line-height: 1.3; }
         .status { margin: 4px 0 0; font-size: 12px; color: #16a34a; font-weight: 600; }
         .badge { background: #dbeafe; color: #1d4ed8; font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
+        .offer-banner { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; font-size: 11px; padding: 8px 10px; border-radius: 8px; margin-bottom: 14px; font-weight: 600; text-align: center; }
         .label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
         .file-box { width: 100%; border: 2px dashed #60a5fa; border-radius: 10px; padding: 12px; background: #eff6ff; font-size: 13px; cursor: pointer; }
-        .page-info { font-size: 12px; color: #4b5563; margin-top: 6px; display: none; }
+        .file-list { margin-top: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; display: none; max-height: 120px; overflow-y: auto; }
+        .file-item { display: flex; justify-content: space-between; font-size: 11px; color: #334155; padding: 3px 0; border-bottom: 1px solid #e2e8f0; }
+        .file-item:last-child { border-bottom: none; }
+        .page-info { font-size: 12px; color: #1e40af; font-weight: 600; margin-top: 6px; display: none; }
         .grid-mode { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
         .mode-btn { border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 10px 6px; font-size: 12px; font-weight: 700; color: #374151; cursor: pointer; text-align: center; }
         .mode-btn span { display: block; font-size: 10px; font-weight: 400; color: #6b7280; margin-top: 2px; }
@@ -24,6 +28,7 @@
         .bill-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
         .bill-label { margin: 0; font-size: 12px; color: #6b7280; }
         .sheet-info { margin: 4px 0 0; font-size: 11px; color: #9ca3af; }
+        .discount-badge { display: none; font-size: 11px; color: #16a34a; font-weight: 700; margin-top: 4px; }
         .price { font-size: 26px; font-weight: 800; color: #111827; }
         .pay-btn { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
         .pay-btn:disabled { background: #d1d5db; cursor: not-allowed; }
@@ -50,10 +55,15 @@
         <span class="badge">Main Shop</span>
     </div>
 
+    <div class="offer-banner">
+        🎉 Bulk Offer: Ek sath jyada PDF upload karein aur 20+ / 50+ pages par extra discount paayein!
+    </div>
+
     <div style="margin-bottom: 18px;">
-        <label class="label">1. Apni PDF File Chunein</label>
-        <input type="file" id="pdfFile" accept="application/pdf" class="file-box">
-        <p id="pageInfo" class="page-info">Total Pages: <strong id="pageCount">0</strong></p>
+        <label class="label">1. Apni PDF Files Chunein (Ek ya Ek se Jyada)</label>
+        <input type="file" id="pdfFile" accept="application/pdf" multiple class="file-box">
+        <div id="fileList" class="file-list"></div>
+        <p id="pageInfo" class="page-info">Total Files: <strong id="fileCount">0</strong> | Total Pages: <strong id="pageCount">0</strong></p>
     </div>
 
     <div>
@@ -86,6 +96,7 @@
         <div>
             <p class="bill-label">Total Payable Amount</p>
             <p id="sheetInfo" class="sheet-info">0 Sheets lagengi</p>
+            <p id="discountBadge" class="discount-badge">✅ Bulk Discount Applied!</p>
         </div>
         <div class="price">₹<span id="totalPrice">0</span></div>
     </div>
@@ -147,153 +158,3 @@
 </div>
 
 <!-- 4. Refund & Cancellation Policy Modal -->
-<div id="refundModal" class="modal-overlay" onclick="closeModal('refundModal')">
-    <div class="modal-box" onclick="event.stopPropagation()">
-        <h3>Refund & Cancellation Policy</h3>
-        <ul>
-            <li><strong>Cancellation:</strong> Kyunki printing payment ke turant baad auto-start ho jati hai, isliye ek baar order place hone ke baad cancel nahi kiya ja sakta.</li>
-            <li><strong>Refund Eligibility:</strong> Yadi aapke account se paise kat jate hain lekin technical kharabi ya printer error ke karan print nahi nikalta, toh 100% refund diya jayega.</li>
-            <li><strong>Refund Timeline:</strong> Approved refunds 5 se 7 working days ke andar aapke original payment mode mein wapas aa jayenge.</li>
-        </ul>
-        <button class="close-btn" onclick="closeModal('refundModal')">Close</button>
-    </div>
-</div>
-
-<script>
-    let totalPages = 0;
-    let printMode = 'single';
-    let rates = { singleBW: 3, singleColor: 10, duplexBW: 5, duplexColor: 18 };
-
-    function openModal(id) {
-        document.getElementById(id).style.display = 'flex';
-    }
-    function closeModal(id) {
-        document.getElementById(id).style.display = 'none';
-    }
-
-    async function fetchRates() {
-        try {
-            const res = await fetch('/api/rates');
-            rates = await res.json();
-            if (rates.shopName && rates.shopName !== 'My AutoPrint Shop') {
-                document.getElementById('shopTitle').innerText = rates.shopName;
-            }
-        } catch (e) {}
-    }
-    fetchRates();
-
-    document.getElementById('pdfFile').addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function() {
-            const matches = reader.result.match(/\/Type[\s]*\/Page[^s]/g);
-            totalPages = matches ? matches.length : 1;
-            document.getElementById('pageCount').innerText = totalPages;
-            document.getElementById('pageInfo').style.display = 'block';
-            document.getElementById('payBtn').disabled = false;
-            calculateBill();
-        };
-        reader.readAsBinaryString(file);
-    });
-
-    function handleColorChange() {
-        const color = document.getElementById('colorMode').value;
-        const duplexBtn = document.getElementById('btn-duplex');
-        const grid = document.getElementById('printModeGrid');
-
-        if (color === 'color') {
-            duplexBtn.style.display = 'none';
-            grid.style.gridTemplateColumns = '1fr';
-            if (printMode !== 'single') {
-                setMode('single');
-                return;
-            }
-        } else {
-            duplexBtn.style.display = 'block';
-            grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
-        }
-        calculateBill();
-    }
-
-    function setMode(mode) {
-        printMode = mode;
-        document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
-        document.getElementById('btn-' + mode).classList.add('active');
-        calculateBill();
-    }
-
-   function calculateBill() {
-        if (totalPages === 0) return;
-        const color = document.getElementById('colorMode').value;
-        const copies = parseInt(document.getElementById('copies').value) || 1;
-
-        let sheetsPerCopy = (printMode === 'single') ? totalPages : Math.ceil(totalPages / 2);
-        let totalUnits = sheetsPerCopy * copies; // Total pages (1-sided) ya total sheets (2-sided)
-        let totalAmount = 0;
-
-        if (printMode === 'single') {
-            if (color === 'bw') {
-                // 1-20 pages @ ₹5 | 21-50 pages @ ₹4 | 50+ pages @ ₹3
-                if (totalUnits <= 20) {
-                    totalAmount = totalUnits * 5;
-                } else if (totalUnits <= 50) {
-                    totalAmount = (20 * 5) + ((totalUnits - 20) * 4);
-                } else {
-                    totalAmount = (20 * 5) + (30 * 4) + ((totalUnits - 50) * 3);
-                }
-            } else {
-                // Color 1-Sided: 1-10 pages @ ₹10 | 10+ pages @ ₹5
-                if (totalUnits <= 10) {
-                    totalAmount = totalUnits * 10;
-                } else {
-                    totalAmount = (10 * 10) + ((totalUnits - 10) * 5);
-                }
-            }
-        } else {
-            // 2-Sided Calculation (Sheet ke hisab se ya Page ke hisab se)
-            // Note: Agar aap 20 pages (10 sheets) tak ₹10/sheet rakhna chahte hain:
-            let totalPagesAll = totalPages * copies;
-            if (color === 'bw') {
-                if (totalPagesAll <= 20) {
-                    totalAmount = Math.ceil(totalPagesAll / 2) * 10;
-                } else if (totalPagesAll <= 50) {
-                    totalAmount = (10 * 10) + (Math.ceil((totalPagesAll - 20) / 2) * 6);
-                } else {
-                    totalAmount = (10 * 10) + (15 * 6) + (Math.ceil((totalPagesAll - 50) / 2) * 5);
-                }
-            } else {
-                // Color 2-Sided: 1-10 pages (5 sheets) @ ₹15/sheet | 10+ pages @ ₹10/sheet
-                if (totalPagesAll <= 10) {
-                    totalAmount = Math.ceil(totalPagesAll / 2) * 15;
-                } else {
-                    totalAmount = (5 * 15) + (Math.ceil((totalPagesAll - 10) / 2) * 10);
-                }
-            }
-        }
-
-        document.getElementById('sheetInfo').innerText = totalUnits + ' Sheets (' + printMode.toUpperCase() + ')';
-        document.getElementById('totalPrice').innerText = totalAmount;
-    }
-
-    async function sendToPrint() {
-        const fileInput = document.getElementById('pdfFile');
-        const formData = new FormData();
-        formData.append('file', fileInput.files[0]);
-        formData.append('shopId', 'SHOP_101');
-        formData.append('printType', printMode);
-        formData.append('copies', document.getElementById('copies').value);
-
-        document.getElementById('payBtn').innerText = "Sending to Printer...";
-        try {
-            const res = await fetch('/api/print-order', { method: 'POST', body: formData });
-            const data = await res.json();
-            alert(data.message);
-        } catch (err) {
-            alert("Backend Server chalu nahi hai!");
-        }
-        document.getElementById('payBtn').innerText = "Pay & Auto Print Karein";
-    }
-</script>
-</body>
-</html>
