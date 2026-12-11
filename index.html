@@ -112,21 +112,16 @@
         </div>
         <div class="grid-2">
             <div>
-                <label class="label">Color Mode</label>
-                <select id="docColorMode" onchange="handleDocColorChange()">
-                    <option value="bw">Black & White</option>
-                    <option value="color">Color Print</option>
-                </select>
-            </div>
             <div>
                 <label class="label">Copies (SET)</label>
                 <input type="number" id="docCopies" value="1" min="1" max="50" onchange="calculateDocBill()" onkeyup="calculateDocBill()">
             </div>
-         <div class="offer-banner">🪪 Single ID (PAN): B&W ₹5 / Color ₹10 | Front-Back ID: B&W ₹10 / Color ₹15</div>
+        </div>
     </div>
+
     <!-- SECTION 2: ID CARD PRINT -->
     <div id="section-id" style="display: none;">
-        <div class="offer-banner">🪪 ID Card: 1st Copy (B&W ₹10 / Color ₹15) | Extra Copy (B&W ₹3 / Color ₹10)</div>
+        <div class="offer-banner">🪪 Single ID (PAN): B&W ₹5 / Color ₹10 | Front-Back ID: B&W ₹10 / Color ₹15</div>
         
         <label class="label">1. ID Card Type Chunein</label>
         <div class="grid-mode">
@@ -157,22 +152,15 @@
             <button type="button" onclick="setIdLayout('top-bottom')" id="btn-layout-tb" class="mode-btn active">⬆️⬇️ Upar - Niche<span>Top & Bottom</span></button>
             <button type="button" onclick="setIdLayout('side-by-side')" id="btn-layout-sb" class="mode-btn">⬅️➡️ Sath - Sath<span>Side by Side</span></button>
         </div>
-                <option value="bw">Black & White</option>
-                <option value="color">Color Print</option>
+
+        <div style="margin-bottom: 16px;">
             <label class="label">4. ID Print Color Mode</label>
             <select id="idColorMode" onchange="calculateIdBill()">
-                <option value="bw">Black & White (1st ₹10 | Extra ₹3)</option>
-                <option value="color">Color Print (1st ₹15 | Extra ₹10)</option>
+                <option value="bw">Black & White</option>
+                <option value="color">Color Print</option>
             </select>
         </div>
     </div>
-
-    <!-- COMMON BILLING & SUBMIT -->
-    <div class="bill-box">
-        <div>
-            <p class="bill-label">Total Payable Amount</p>
-            <p id="sheetInfo" class="sheet-info">0 Sheets lagengi</p>
-            <p id="discountBadge" class="discount-badge">✅ Extra Copy / Bulk Discount Applied!</p>
         </div>
         <div class="price">₹<span id="totalPrice">0</span></div>
     </div>
@@ -759,7 +747,6 @@
         }
     }
             }
-        }
 </script>
 </body>
 </html>
