@@ -205,7 +205,43 @@
         <button type="button" class="ctrl-btn" style="width:100%; margin-top:8px; background:#fee2e2; color:#dc2626;" onclick="cancelCrop()">Cancel</button>
     </div>
 </div>
+<!-- RATE LIST MODAL -->
+<div id="rateModal" class="modal-overlay" onclick="closeModal('rateModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3>📋 Print & ID Card Rate List</h3>
+        
+        <p style="margin:6px 0; font-size:12px; font-weight:700; color:#1d4ed8;">📄 1. Black & White (1-Sided Normal)</p>
+        <ul style="margin:0 0 10px; padding-left:18px; font-size:12px; color:#374151; line-height:1.6;">
+            <li><strong>1 – 20 Pages:</strong> ₹5 / page</li>
+            <li><strong>21 – 50 Pages:</strong> ₹4 / page</li>
+            <li><strong>50+ Pages:</strong> ₹3 / page</li>
+            <li><strong>Extra Copy (2nd+ Set):</strong> ₹3 / page</li>
+        </ul>
 
+        <p style="margin:6px 0; font-size:12px; font-weight:700; color:#1d4ed8;">📄 2. Black & White (2-Sided / Front-Back)</p>
+        <ul style="margin:0 0 10px; padding-left:18px; font-size:12px; color:#374151; line-height:1.6;">
+            <li><strong>1 – 20 Pages (10 Sheets):</strong> ₹10 / sheet</li>
+            <li><strong>21 – 50 Pages:</strong> ₹6 / sheet</li>
+            <li><strong>50+ Pages:</strong> ₹5 / sheet</li>
+            <li><strong>Extra Copy (2nd+ Set):</strong> ₹5 / sheet</li>
+        </ul>
+
+        <p style="margin:6px 0; font-size:12px; font-weight:700; color:#1d4ed8;">🌈 3. Color Print (1-Sided Only)</p>
+        <ul style="margin:0 0 10px; padding-left:18px; font-size:12px; color:#374151; line-height:1.6;">
+            <li><strong>1 – 10 Pages:</strong> ₹10 / page</li>
+            <li><strong>10+ Pages:</strong> ₹5 / page</li>
+            <li><strong>Extra Copy (2nd+ Set):</strong> ₹5 / page</li>
+        </ul>
+
+        <p style="margin:6px 0; font-size:12px; font-weight:700; color:#16a34a;">🪪 4. ID Card Print (Aadhaar / PAN / Voter ID)</p>
+        <ul style="margin:0 0 12px; padding-left:18px; font-size:12px; color:#374151; line-height:1.6;">
+            <li><strong>B&W ID Card:</strong> 1st Copy ₹10 | Extra Copy ₹3</li>
+            <li><strong>Color ID Card:</strong> 1st Copy ₹15 | Extra Copy ₹10</li>
+        </ul>
+
+        <button type="button" class="ctrl-btn" style="width:100%; background:#2563eb; color:#fff;" onclick="closeModal('rateModal')">Close</button>
+    </div>
+</div>
 <!-- POLICY MODALS -->
 <div id="contactModal" class="modal-overlay" onclick="closeModal('contactModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
