@@ -369,7 +369,7 @@
         for (const file of files) {
             if (file.type === 'application/pdf') {
                 const arrayBuffer = await file.arrayBuffer();
-                const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer);
+const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
                 const count = pdfDoc.getPageCount();
                 const allPages = Array.from({ length: count }, (_, i) => i + 1);
                 docItems.push({ file, name: file.name, type: 'pdf', totalPages: count, selectedPages: allPages, pageMode: 'all', rangeStr: '' });
