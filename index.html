@@ -347,6 +347,11 @@
                 }
             } else {
                 const num = parseInt(part.trim());
+                                if (!isNaN(num) && num >= 1 && num <= maxPages) pages.add(num);
+            }
+        }
+        return pages.size > 0 ? Array.from(pages).sort((a, b) => a - b) : Array.from({ length: maxPages }, (_, i) => i + 1);
+    }
     function setPdfPageMode(index, mode) {
         docItems[index].pageMode = mode;
         if (mode === 'all') {
@@ -696,8 +701,6 @@
         btn.disabled = false;
     }
 }
-            }
-        }
 </script>
 </body>
 </html>
