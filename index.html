@@ -682,7 +682,7 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
                 for (const item of docItems) {
                     if (item.type === 'pdf') {
                         const bytes = await item.file.arrayBuffer();
-                        const srcPdf = await PDFLib.PDFDocument.load(bytes);
+const srcPdf = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
                         const pageIndices = item.selectedPages.map(p => p - 1);
                         const copied = await finalPdf.copyPages(srcPdf, pageIndices);
                         copied.forEach(p => finalPdf.addPage(p));
