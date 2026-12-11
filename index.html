@@ -696,7 +696,9 @@
                     }
                 }
             } else {
-                const ID_W = 242, ID_H = 153;
+                const ID_W = 275, ID_H = 174;
+                const TOP_MARGIN = 180;
+
                 for (const item of idCardList) {
                     const frontBytes = await fetch(item.frontUrl).then(r => r.arrayBuffer());
                     const frontImg = await finalPdf.embedJpg(frontBytes);
@@ -705,19 +707,21 @@
                     for (let c = 0; c < item.copies; c++) {
                         const page = finalPdf.addPage([A4_W, A4_H]);
                         if (item.sideType === 'single') {
-                            page.drawImage(frontImg, { x: (A4_W - ID_W) / 2, y: A4_H - ID_H - 60, width: ID_W, height: ID_H });
+                            page.drawImage(frontImg, { x: (A4_W - ID_W) / 2, y: A4_H - ID_H - TOP_MARGIN, width: ID_W, height: ID_H });
                         } else if (idLayout === 'top-bottom') {
                             const x = (A4_W - ID_W) / 2;
-                            page.drawImage(frontImg, { x, y: A4_H - ID_H - 50, width: ID_W, height: ID_H });
-                            page.drawImage(backImg, { x, y: A4_H - (ID_H * 2) - 80, width: ID_W, height: ID_H });
+                            const gapY = 30;
+                            page.drawImage(frontImg, { x, y: A4_H - ID_H - TOP_MARGIN, width: ID_W, height: ID_H });
+                            page.drawImage(backImg, { x, y: A4_H - (ID_H * 2) - TOP_MARGIN - gapY, width: ID_W, height: ID_H });
                         } else {
-                            const gap = 20;
-                            const startX = (A4_W - (ID_W * 2 + gap)) / 2;
-                            const y = A4_H - ID_H - 60;
+                            const gapX = 16;
+                            const startX = (A4_W - (ID_W * 2 + gapX)) / 2;
+                            const y = A4_H - ID_H - TOP_MARGIN;
                             page.drawImage(frontImg, { x: startX, y, width: ID_W, height: ID_H });
-                            page.drawImage(backImg, { x: startX + ID_W + gap, y, width: ID_W, height: ID_H });
+                            page.drawImage(backImg, { x: startX + ID_W + gapX, y, width: ID_W, height: ID_H });
                         }
                     }
+                }
                 }
             }
 
