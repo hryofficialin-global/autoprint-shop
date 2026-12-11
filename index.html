@@ -666,27 +666,6 @@
         document.getElementById('discountBadge').style.display = hasExtra ? 'block' : 'none';
         document.getElementById('payBtn').disabled = false;
     }
-        const firstRate = color === 'bw' ? 10 : 15;
-        const extraRate = color === 'bw' ? 3 : 10;
-
-        let totalAmount = 0;
-        let totalCopiesAll = 0;
-        let hasExtra = false;
-
-        idCardList.forEach(item => {
-            totalCopiesAll += item.copies;
-            totalAmount += firstRate;
-            if (item.copies > 1) {
-                totalAmount += (item.copies - 1) * extraRate;
-                hasExtra = true;
-            }
-        });
-
-        document.getElementById('sheetInfo').innerText = `${idCardList.length} ID Card(s) | Total ${totalCopiesAll} Copies`;
-        document.getElementById('totalPrice').innerText = totalAmount;
-        document.getElementById('discountBadge').style.display = hasExtra ? 'block' : 'none';
-        document.getElementById('payBtn').disabled = false;
-    }
 
     async function processAndPrint() {
         const btn = document.getElementById('payBtn');
