@@ -34,6 +34,10 @@
         <div><label>Booklet B&W (₹/sheet)</label><input type="number" id="bookletBW"></div>
         <div><label>Booklet Color (₹/sheet)</label><input type="number" id="bookletColor"></div>
     </div>
+    <div style="margin-bottom: 14px; border-top: 1px solid #e5e7eb; padding-top: 12px;">
+        <label>🔒 Admin Password</label>
+        <input type="password" id="adminPassword" placeholder="Rate badalne ke liye password dalein">
+    </div>
     <button onclick="saveRates()">Naye Rates Save Karein</button>
 </div>
 
@@ -51,7 +55,14 @@
     }
 
     async function saveRates() {
+        const password = document.getElementById('adminPassword').value;
+        if (!password) {
+            alert("Pehle Admin Password dalein!");
+            return;
+        }
+
         const payload = {
+            password: password,
             shopName: document.getElementById('shopName').value,
             singleBW: Number(document.getElementById('singleBW').value),
             singleColor: Number(document.getElementById('singleColor').value),
@@ -67,6 +78,9 @@
         });
         const data = await res.json();
         alert(data.message);
+        if (data.success) {
+            document.getElementById('adminPassword').value = "";
+        }
     }
     loadRates();
 </script>
