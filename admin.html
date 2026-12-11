@@ -3,75 +3,179 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shopkeeper Dashboard - Set Rates</title>
+    <title>Super Admin - Multi-Shop Control Panel</title>
     <style>
-        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-        body { background: #f3f4f6; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .card { background: #fff; max-width: 440px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 24px; }
-        h2 { margin: 0 0 16px; color: #1f2937; font-size: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
-        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-        label { display: block; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
-        input { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; font-size: 14px; }
-        button { width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f1f5f9; margin: 0; padding: 16px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 720px; }
+        .card { background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); padding: 20px; margin-bottom: 18px; }
+        h2 { margin: 0 0 14px; color: #0f172a; font-size: 19px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+        input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px; font-size: 13.5px; }
+        .btn { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .btn-green { background: #16a34a; }
+        .btn-mini { border: none; padding: 6px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+        .shop-item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #f8fafc; }
+        .shop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .shop-title { font-weight: 700; font-size: 15px; color: #1e293b; }
+        .badge-active { background: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        .badge-expired { background: #fee2e2; color: #b91c1c; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        .shop-meta { font-size: 12px; color: #64748b; line-height: 1.6; margin-bottom: 10px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 6px; }
     </style>
 </head>
 <body>
-<div class="card">
-    <h2>⚙️ Shop Settings & Print Rates</h2>
-    <div style="margin-bottom: 14px;">
-        <label>Dukaan Ka Naam</label>
-        <input type="text" id="shopName">
+<div class="container">
+    <div class="card" id="loginCard">
+        <h2>🔐 Super Admin Login</h2>
+        <div style="margin-bottom: 12px;">
+            <label>Super Admin Password Dalein</label>
+            <input type="password" id="superPassInput" placeholder="Apna Admin Password dalein">
+        </div>
+        <button class="btn" onclick="loginAdmin()">Dashboard Kholein</button>
     </div>
-    <div class="row">
-        <div><label>1-Sided B&W (₹/pg)</label><input type="number" id="singleBW"></div>
-        <div><label>1-Sided Color (₹/pg)</label><input type="number" id="singleColor"></div>
+
+    <div id="dashboardArea" style="display: none;">
+        <div class="card">
+            <h2>➕ Nayi Shop Jodein / Recharge Karein</h2>
+            <div class="row-2">
+                <div>
+                    <label>Shop ID (e.g. SHOP_102)</label>
+                    <input type="text" id="shopId" placeholder="SHOP_102">
+                </div>
+                <div>
+                    <label>Dukaan Ka Naam</label>
+                    <input type="text" id="shopName" placeholder="Sharma Cyber Cafe">
+                </div>
+            </div>
+            <div class="row-2">
+                <div>
+                    <label>Mobile / WhatsApp No.</label>
+                    <input type="text" id="shopPhone" placeholder="+91 9876543210">
+                </div>
+                <div>
+                    <label>Shop Owner Password</label>
+                    <input type="text" id="ownerPass" value="1234">
+                </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+                <label>Dukaan Ka Pata (Address)</label>
+                <input type="text" id="shopAddress" placeholder="Main Market, Gurgaon">
+            </div>
+            <div class="row-2">
+                <div>
+                    <label>Validity / Expiry Date</label>
+                    <input type="date" id="expiryDate">
+                </div>
+                <div>
+                    <label>Account Status</label>
+                    <select id="shopActive">
+                        <option value="true">✅ Active (Chalu)</option>
+                        <option value="false">❌ Blocked (Band)</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-green" onclick="saveShop()">💾 Shop Save / Update Karein</button>
+        </div>
+
+        <div class="card">
+            <h2>
+                <span>🏪 Sabhi Registered Dukaanein</span>
+                <button class="btn-mini" style="background:#e2e8f0; color:#1e293b;" onclick="loadShops()">🔄 Refresh</button>
+            </h2>
+            <div id="shopsListContainer">Loading...</div>
+        </div>
     </div>
-    <div class="row">
-        <div><label>2-Sided B&W (₹/sheet)</label><input type="number" id="duplexBW"></div>
-        <div><label>2-Sided Color (₹/sheet)</label><input type="number" id="duplexColor"></div>
-    </div>
-    <div class="row">
-        <div><label>Booklet B&W (₹/sheet)</label><input type="number" id="bookletBW"></div>
-        <div><label>Booklet Color (₹/sheet)</label><input type="number" id="bookletColor"></div>
-    </div>
-    <div style="margin-bottom: 14px; border-top: 1px solid #e5e7eb; padding-top: 12px;">
-        <label>🔒 Admin Password</label>
-        <input type="password" id="adminPassword" placeholder="Rate badalne ke liye password dalein">
-    </div>
-    <button onclick="saveRates()">Naye Rates Save Karein</button>
 </div>
 
 <script>
-    async function loadRates() {
-        const res = await fetch('/api/rates');
-        const data = await res.json();
-        document.getElementById('shopName').value = data.shopName;
-        document.getElementById('singleBW').value = data.singleBW;
-        document.getElementById('singleColor').value = data.singleColor;
-        document.getElementById('duplexBW').value = data.duplexBW;
-        document.getElementById('duplexColor').value = data.duplexColor;
-        document.getElementById('bookletBW').value = data.bookletBW;
-        document.getElementById('bookletColor').value = data.bookletColor;
+    let savedPassword = "";
+
+    const nextMonth = new Date();
+    nextMonth.setDate(nextMonth.getDate() + 30);
+    document.getElementById('expiryDate').value = nextMonth.toISOString().split('T')[0];
+
+    async function loginAdmin() {
+        const pass = document.getElementById('superPassInput').value.trim();
+        if (!pass) return alert("Password dalein!");
+        savedPassword = pass;
+        const ok = await loadShops();
+        if (ok) {
+            document.getElementById('loginCard').style.display = 'none';
+            document.getElementById('dashboardArea').style.display = 'block';
+        }
     }
 
-    async function saveRates() {
-        const password = document.getElementById('adminPassword').value;
-        if (!password) {
-            alert("Pehle Admin Password dalein!");
-            return;
+    async function loadShops() {
+        const res = await fetch('/api/admin/shops', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: savedPassword })
+        });
+        const data = await res.json();
+        if (!data.success) {
+            alert(data.message);
+            return false;
         }
 
+        const container = document.getElementById('shopsListContainer');
+        const shops = Object.values(data.shops);
+        const today = new Date().toISOString().split('T')[0];
+
+        if (shops.length === 0) {
+            container.innerHTML = "<p style='color:#64748b; font-size:13px;'>Abhi koi shop nahi judi hai.</p>";
+            return true;
+        }
+
+        let html = "";
+        shops.forEach(s => {
+            const isExpired = !s.active || s.expiryDate < today;
+            const badge = isExpired
+                ? `<span class="badge-expired">Expired / Band</span>`
+                : `<span class="badge-active">Active (Valid till ${s.expiryDate})</span>`;
+
+            const shopLink = `${window.location.origin}/?shop=${s.shopId}`;
+
+            html += `
+            <div class="shop-item">
+                <div class="shop-header">
+                    <span class="shop-title">${s.shopName} (${s.shopId})</span>
+                    ${badge}
+                </div>
+                <div class="shop-meta">
+                    📍 ${s.address || 'No Address'} | 📞 ${s.phone || 'N/A'}<br>
+                    🔑 Owner Pass: <strong>${s.ownerPass}</strong> | 🖨️ Total Print Orders: <strong>${s.totalOrders || 0}</strong>
+                </div>
+                <div class="actions">
+                    <button class="btn-mini" style="background:#dbeafe; color:#1d4ed8;" onclick="copyLink('${shopLink}')">🔗 Copy Customer Link</button>
+                    <button class="btn-mini" style="background:#dcfce7; color:#15803d;" onclick="extendPlan('${s.shopId}', 30)">➕ +30 Days Recharge</button>
+                    <button class="btn-mini" style="background:#fef3c7; color:#b45309;" onclick="fillEditForm('${s.shopId}', '${s.shopName.replace(/'/g, "\\'")}', '${(s.address||'').replace(/'/g, "\\'")}', '${s.phone||''}', '${s.ownerPass}', '${s.expiryDate}', ${s.active})">✏️ Edit</button>
+                </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+        window.allShopsData = data.shops;
+        return true;
+    }
+
+    async function saveShop() {
         const payload = {
-            password: password,
-            shopName: document.getElementById('shopName').value,
-            singleBW: Number(document.getElementById('singleBW').value),
-            singleColor: Number(document.getElementById('singleColor').value),
-            duplexBW: Number(document.getElementById('duplexBW').value),
-            duplexColor: Number(document.getElementById('duplexColor').value),
-            bookletBW: Number(document.getElementById('bookletBW').value),
-            bookletColor: Number(document.getElementById('bookletColor').value)
+            password: savedPassword,
+            shopId: document.getElementById('shopId').value.trim(),
+            shopName: document.getElementById('shopName').value.trim(),
+            phone: document.getElementById('shopPhone').value.trim(),
+            ownerPass: document.getElementById('ownerPass').value.trim(),
+            address: document.getElementById('shopAddress').value.trim(),
+            expiryDate: document.getElementById('expiryDate').value,
+            active: document.getElementById('shopActive').value === 'true'
         };
-        const res = await fetch('/api/rates', {
+
+        if (!payload.shopId || !payload.shopName) {
+            return alert("Shop ID aur Dukaan ka Naam zaroori hai!");
+        }
+
+        const res = await fetch('/api/admin/save-shop', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -79,10 +183,27 @@
         const data = await res.json();
         alert(data.message);
         if (data.success) {
-            document.getElementById('adminPassword').value = "";
+            document.getElementById('shopId').value = "";
+            document.getElementById('shopName').value = "";
+            document.getElementById('shopPhone').value = "";
+            document.getElementById('shopAddress').value = "";
+            loadShops();
         }
     }
-    loadRates();
-</script>
-</body>
-</html>
+
+    function fillEditForm(id, name, address, phone, pass, expiry, active) {
+        document.getElementById('shopId').value = id;
+        document.getElementById('shopName').value = name;
+        document.getElementById('shopAddress').value = address;
+        document.getElementById('shopPhone').value = phone;
+        document.getElementById('ownerPass').value = pass;
+        document.getElementById('expiryDate').value = expiry;
+        document.getElementById('shopActive').value = active ? 'true' : 'false';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function extendPlan(shopId, days) {
+        const shop = window.allShopsData[shopId];
+        if (!shop) return;
+        const today = new Date();
+        const currentExp = new Date(shop.expiryDate);
