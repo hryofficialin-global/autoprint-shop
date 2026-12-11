@@ -207,3 +207,29 @@
         if (!shop) return;
         const today = new Date();
         const currentExp = new Date(shop.expiryDate);
+        const baseDate = currentExp > today ? currentExp : today;
+        baseDate.setDate(baseDate.getDate() + days);
+        const newExpiry = baseDate.toISOString().split('T')[0];
+
+        const res = await fetch('/api/admin/save-shop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                password: savedPassword,
+                ...shop,
+                active: true,
+                expiryDate: newExpiry
+            })
+        });
+        const data = await res.json();
+        alert(`${shop.shopName} ka plan ${newExpiry} tak badha diya gaya hai!`);
+        loadShops();
+    }
+
+    function copyLink(url) {
+        navigator.clipboard.writeText(url);
+        alert("Customer Link copy ho gaya:\n" + url);
+    }
+</script>
+</body>
+</html>
