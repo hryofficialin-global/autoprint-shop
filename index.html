@@ -314,7 +314,7 @@
                 const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer);
                 const count = pdfDoc.getPageCount();
                 const allPages = Array.from({ length: count }, (_, i) => i + 1);
-                docItems.push({ file, name: file.name, type: 'pdf', totalPages: count, selectedPages: allPages, rangeStr: 'All' });
+               docItems.push({ file, name: file.name, type: 'pdf', totalPages: count, selectedPages: allPages, pageMode: 'all', rangeStr: '' });
             } else if (file.type.startsWith('image/')) {
                 const dataUrl = await fileToDataUrl(file);
                 docItems.push({ file, name: file.name, type: 'img', totalPages: 1, selectedPages: new Array(1).fill(1), rangeStr: '1', dataUrl });
@@ -347,16 +347,23 @@
                 }
             } else {
                 const num = parseInt(part.trim());
-                if (!isNaN(num) && num >= 1 && num <= maxPages) pages.add(num);
-            }
+    function setPdfPageMode(index, mode) {
+        docItems[index].pageMode = mode;
+        if (mode === 'all') {
+            docItems[index].selectedPages = Array.from({ length: docItems[index].totalPages }, (_, i) => i + 1);
+        } else {
+            docItems[index].selectedPages = parsePageRange(docItems[index].rangeStr, docItems[index].totalPages);
         }
-        return pages.size > 0 ? Array.from(pages).sort((a, b) => a - b) : Array.from({ length: maxPages }, (_, i) => i + 1);
+        renderDocList();
     }
 
     function updatePdfRange(index, val) {
         docItems[index].rangeStr = val;
         docItems[index].selectedPages = parsePageRange(val, docItems[index].totalPages);
-        renderDocList(true);
+        document.getElementById(`sel-count-${index}`).innerText = `(${docItems[index].selectedPages.length}p)`;
+        const totalSelected = docItems.reduce((sum, item) => sum + item.selectedPages.length, 0);
+        document.getElementById('docPageCount').innerText = totalSelected;
+        calculateDocBill();
     }
 
     function cropDocImage(index) {
@@ -381,7 +388,7 @@
         renderDocList();
     }
 
-    function renderDocList(skipInputRebuild = false) {
+    function renderDocList() {
         const listDiv = document.getElementById('docFileList');
         if (docItems.length === 0) {
             listDiv.style.display = 'none';
@@ -395,12 +402,24 @@
             totalSelectedPages += item.selectedPages.length;
             const icon = item.type === 'img' ? '🖼️' : '📄';
             const cropBtn = item.type === 'img' ? `<button type="button" class="btn-mini btn-crop" onclick="cropDocImage(${idx})">✂️ Crop/Rotate</button>` : '';
-            const rangeRow = item.type === 'pdf' ? `
-                <div class="page-range-row">
-                    <span>Pages (Total ${item.totalPages}):</span>
-                    <input type="text" class="page-range-input" value="${item.rangeStr}" placeholder="e.g. All or 1,3,5-8" onchange="updatePdfRange(${idx}, this.value)">
-                    <strong>(${item.selectedPages.length}p)</strong>
-                </div>` : '';
+            
+            let rangeRow = '';
+            if (item.type === 'pdf') {
+                const isAll = item.pageMode === 'all';
+                const allBtnStyle = isAll ? 'background:#2563eb; color:#fff;' : 'background:#e2e8f0; color:#334155;';
+                const custBtnStyle = !isAll ? 'background:#2563eb; color:#fff;' : 'background:#e2e8f0; color:#334155;';
+                const customInput = !isAll ? `<input type="text" class="page-range-input" value="${item.rangeStr}" placeholder="e.g. 1,3,5-8" oninput="updatePdfRange(${idx}, this.value)">` : '';
+
+                rangeRow = `
+                <div class="page-range-row" style="flex-wrap:wrap;">
+                    <span>Pages (${item.totalPages}):</span>
+                    <button type="button" class="btn-mini" style="${allBtnStyle}" onclick="setPdfPageMode(${idx}, 'all')">All</button>
+                    <button type="button" class="btn-mini" style="${custBtnStyle}" onclick="setPdfPageMode(${idx}, 'custom')">Custom</button>
+                    ${customInput}
+                    <strong id="sel-count-${idx}">(${item.selectedPages.length}p)</strong>
+                </div>`;
+            }
+
             html += `
                 <div class="file-item">
                     <div class="file-top">
@@ -413,6 +432,14 @@
                     </div>
                     ${rangeRow}
                 </div>`;
+        });
+        listDiv.innerHTML = html;
+        listDiv.style.display = 'block';
+        document.getElementById('docFileCount').innerText = docItems.length;
+        document.getElementById('docPageCount').innerText = totalSelectedPages;
+        document.getElementById('docPageInfo').style.display = 'block';
+        calculateDocBill();
+    }
         });
         if (!skipInputRebuild) listDiv.innerHTML = html;
         listDiv.style.display = 'block';
