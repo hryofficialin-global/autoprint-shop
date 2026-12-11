@@ -12,6 +12,9 @@ app.use(express.json());
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
+// यहाँ अपना एडमिन पासवर्ड सेट करें
+const ADMIN_PASSWORD = process.env.ADMIN_PASS || "Tanisha@123";
+
 if (!fs.existsSync('uploads')) fs.mkdirSync('uploads');
 
 const RATES_FILE = 'rates.json';
@@ -30,8 +33,15 @@ app.get('/api/rates', (req, res) => {
     res.json(JSON.parse(fs.readFileSync(RATES_FILE)));
 });
 
+// पासवर्ड प्रोटेक्शन के साथ रेट अपडेट रूट
 app.post('/api/rates', (req, res) => {
-    fs.writeFileSync(RATES_FILE, JSON.stringify(req.body));
+    const { password, ...newRates } = req.body;
+
+    if (password !== ADMIN_PASSWORD) {
+        return res.status(401).json({ success: false, message: "Galat Password! Rate change nahi hue." });
+    }
+
+    fs.writeFileSync(RATES_FILE, JSON.stringify(newRates));
     res.json({ success: true, message: "Naye rates save ho gaye!" });
 });
 
