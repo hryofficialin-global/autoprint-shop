@@ -4,46 +4,62 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tanisha Cyber Cafe (Self Print Service)</title>
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <script src="https://cloudflare.com"></script>
+    <script src="https://cloudflare.com"></script>
     <style>
         * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: #f3f4f6; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
-        .card { background: #ffffff; max-width: 420px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 24px; }
-        .header { border-bottom: 1px solid #e5e7eb; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .header h1 { margin: 0; font-size: 18px; color: #1f2937; line-height: 1.3; }
-        .status { margin: 4px 0 0; font-size: 12px; color: #16a34a; font-weight: 600; }
+        body { background: #f3f4f6; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; }
+        .card { background: #ffffff; max-width: 460px; width: 100%; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); padding: 20px; }
+        .header { border-bottom: 1px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .header h1 { margin: 0; font-size: 17px; color: #1f2937; line-height: 1.3; }
+        .status { margin: 3px 0 0; font-size: 12px; color: #16a34a; font-weight: 600; }
         .badge { background: #dbeafe; color: #1d4ed8; font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
-        .offer-banner { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; font-size: 11px; padding: 8px 10px; border-radius: 8px; margin-bottom: 14px; font-weight: 600; text-align: center; }
-        .label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f1f5f9; padding: 5px; border-radius: 12px; margin-bottom: 16px; }
+        .tab-btn { border: none; background: transparent; padding: 10px 6px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #475569; cursor: pointer; }
+        .tab-btn.active { background: #2563eb; color: #fff; box-shadow: 0 2px 6px rgba(37,99,235,0.3); }
+        .offer-banner { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; font-size: 11px; padding: 8px; border-radius: 8px; margin-bottom: 14px; font-weight: 600; text-align: center; }
+        .label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px; }
         .file-box { width: 100%; border: 2px dashed #60a5fa; border-radius: 10px; padding: 12px; background: #eff6ff; font-size: 13px; cursor: pointer; }
-        .file-list { margin-top: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; display: none; max-height: 160px; overflow-y: auto; }
-        .file-item { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #334155; padding: 6px 4px; border-bottom: 1px solid #e2e8f0; gap: 6px; }
-        .file-item:last-child { border-bottom: none; }
-        .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .file-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .file-list { margin-top: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; display: none; max-height: 240px; overflow-y: auto; }
+        .file-item { display: flex; flex-direction: column; font-size: 12px; color: #334155; padding: 8px; border-bottom: 1px solid #e2e8f0; background: #fff; border-radius: 8px; margin-bottom: 6px; }
+        .file-item:last-child { margin-bottom: 0; }
+        .file-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+        .file-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+        .page-range-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2e8f0; font-size: 11px; color: #475569; }
+        .page-range-input { flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 11px; }
         .btn-mini { border: none; border-radius: 5px; padding: 4px 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
         .btn-prev { background: #dbeafe; color: #1d4ed8; }
+        .btn-crop { background: #fef3c7; color: #b45309; }
         .btn-del { background: #fee2e2; color: #dc2626; }
-        .page-info { font-size: 12px; color: #1e40af; font-weight: 600; margin-top: 6px; display: none; }
-        .grid-mode { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
-        .mode-btn { border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 10px 6px; font-size: 12px; font-weight: 700; color: #374151; cursor: pointer; text-align: center; }
+        .page-info { font-size: 12px; color: #1e40af; font-weight: 600; margin-top: 8px; display: none; }
+        .grid-mode { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+        .mode-btn { border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 700; color: #374151; cursor: pointer; text-align: center; }
         .mode-btn span { display: block; font-size: 10px; font-weight: 400; color: #6b7280; margin-top: 2px; }
         .mode-btn.active { border: 2px solid #2563eb; background: #eff6ff; color: #1d4ed8; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-        select, input[type="number"] { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; font-size: 13px; }
-        .bill-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        select, input[type="number"], input[type="text"] { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px; font-size: 13px; }
+        .id-upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .id-slot { border: 2px dashed #93c5fd; background: #eff6ff; border-radius: 10px; padding: 10px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 600; color: #1e40af; position: relative; min-height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .id-slot img { max-width: 100%; max-height: 75px; border-radius: 6px; object-fit: contain; }
+        .add-id-btn { width: 100%; background: #10b981; color: #fff; border: none; border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
+        .bill-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
         .bill-label { margin: 0; font-size: 12px; color: #6b7280; }
-        .sheet-info { margin: 4px 0 0; font-size: 11px; color: #9ca3af; }
-        .discount-badge { display: none; font-size: 11px; color: #16a34a; font-weight: 700; margin-top: 4px; }
+        .sheet-info { margin: 3px 0 0; font-size: 11px; color: #64748b; }
+        .discount-badge { display: none; font-size: 11px; color: #16a34a; font-weight: 700; margin-top: 3px; }
         .price { font-size: 26px; font-weight: 800; color: #111827; }
         .pay-btn { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
         .pay-btn:disabled { background: #d1d5db; cursor: not-allowed; }
-        .footer { max-width: 420px; width: 100%; text-align: center; margin-top: 16px; font-size: 12px; color: #6b7280; line-height: 1.8; }
-        .footer a { color: #2563eb; text-decoration: none; font-weight: 500; margin: 0 6px; cursor: pointer; }
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
-        .modal-box { background: #fff; padding: 22px; border-radius: 14px; max-width: 420px; width: 100%; max-height: 80vh; overflow-y: auto; }
-        .modal-box h3 { margin-top: 0; color: #1f2937; font-size: 18px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
-        .modal-box p, .modal-box li { font-size: 13px; color: #4b5563; line-height: 1.6; }
-        .close-btn { width: 100%; margin-top: 14px; padding: 10px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .footer { max-width: 460px; width: 100%; text-align: center; margin-top: 14px; font-size: 12px; color: #6b7280; line-height: 1.8; }
+        .footer a { color: #2563eb; text-decoration: none; font-weight: 500; margin: 0 5px; cursor: pointer; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); justify-content: center; align-items: center; z-index: 1000; padding: 14px; }
+        .modal-box { background: #fff; padding: 18px; border-radius: 14px; max-width: 440px; width: 100%; max-height: 88vh; overflow-y: auto; }
+        .modal-box h3 { margin: 0 0 10px; color: #1f2937; font-size: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+        .crop-container { width: 100%; max-height: 55vh; background: #111; overflow: hidden; border-radius: 8px; }
+        .crop-container img { max-width: 100%; display: block; }
+        .crop-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+        .ctrl-btn { padding: 9px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -55,160 +71,327 @@
         </div>
         <span class="badge">Main Shop</span>
     </div>
-    <div class="offer-banner">🎉 Bulk Offer: Ek sath jyada PDF ya Photo upload karein aur 20+ / 50+ pages par discount paayein!</div>
-    <div style="margin-bottom: 18px;">
-        <label class="label">1. Apni PDF ya Photo Chunein (JPG, PNG, PDF)</label>
-        <input type="file" id="pdfFile" accept="application/pdf,image/jpeg,image/png,image/jpg" multiple class="file-box">
-        <div id="fileList" class="file-list"></div>
-        <p id="pageInfo" class="page-info">Total Files: <strong id="fileCount">0</strong> | Total Pages: <strong id="pageCount">0</strong></p>
+
+    <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-doc" onclick="switchTab('doc')">📄 PDF & Photo Print</button>
+        <button type="button" class="tab-btn" id="tab-id" onclick="switchTab('id')">🪪 ID Card Print</button>
     </div>
-    <div>
-        <label class="label">2. Print Type Chunein</label>
-        <div class="grid-mode" id="printModeGrid">
-            <button type="button" onclick="setMode('single')" id="btn-single" class="mode-btn active">1-Sided<span>Normal Page</span></button>
-            <button type="button" onclick="setMode('duplex')" id="btn-duplex" class="mode-btn">2-Sided<span>Front & Back</span></button>
+
+    <!-- SECTION 1: NORMAL PDF & PHOTO PRINT -->
+    <div id="section-doc">
+        <div class="offer-banner">🎉 Offer: Extra Copies (2nd+) par B&W 1-Sided ₹3, 2-Sided ₹5, Color ₹5!</div>
+        <div style="margin-bottom: 14px;">
+            <label class="label">1. PDF ya Photo Chunein (JPG, PNG, PDF)</label>
+            <input type="file" id="docFiles" accept="application/pdf,image/jpeg,image/png,image/jpg" multiple class="file-box">
+            <div id="docFileList" class="file-list"></div>
+            <p id="docPageInfo" class="page-info">Selected Files: <strong id="docFileCount">0</strong> | Print Pages: <strong id="docPageCount">0</strong></p>
+        </div>
+        <div>
+            <label class="label">2. Print Type Chunein</label>
+            <div class="grid-mode" id="printModeGrid">
+                <button type="button" onclick="setMode('single')" id="btn-single" class="mode-btn active">1-Sided<span>Normal Page</span></button>
+                <button type="button" onclick="setMode('duplex')" id="btn-duplex" class="mode-btn">2-Sided<span>Front & Back</span></button>
+            </div>
+        </div>
+        <div class="grid-2">
+            <div>
+                <label class="label">Color Mode</label>
+                <select id="docColorMode" onchange="handleDocColorChange()">
+                    <option value="bw">Black & White</option>
+                    <option value="color">Color Print</option>
+                </select>
+            </div>
+            <div>
+                <label class="label">Copies (SET)</label>
+                <input type="number" id="docCopies" value="1" min="1" max="50" onchange="calculateDocBill()" onkeyup="calculateDocBill()">
+            </div>
         </div>
     </div>
-    <div class="grid-2">
-        <div>
-            <label class="label">Color Mode</label>
-            <select id="colorMode" onchange="handleColorChange()">
-                <option value="bw">Black & White</option>
-                <option value="color">Color Print</option>
+    <!-- SECTION 2: ID CARD PRINT -->
+    <div id="section-id" style="display: none;">
+        <div class="offer-banner">🪪 ID Card: 1st Copy (B&W ₹10 / Color ₹15) | Extra Copy (B&W ₹3 / Color ₹10)</div>
+        
+        <label class="label">1. ID Card Type Chunein</label>
+        <div class="grid-mode">
+            <button type="button" onclick="setIdSideType('double')" id="btn-id-double" class="mode-btn active">Front & Back<span>Aadhaar / Voter ID</span></button>
+            <button type="button" onclick="setIdSideType('single')" id="btn-id-single" class="mode-btn">Single Side<span>PAN Card / 1-Side</span></button>
+        </div>
+
+        <label class="label">2. ID Photo Upload & Crop/Rotate Karein</label>
+        <div class="id-upload-grid" id="idUploadGrid">
+            <div class="id-slot" onclick="document.getElementById('idFrontInput').click()" id="frontSlotPreview">
+                <span>➕ Front Side Photo</span>
+                <span style="font-size:10px; color:#64748b; font-weight:400;">Click karke chunein</span>
+            </div>
+            <div class="id-slot" onclick="document.getElementById('idBackInput').click()" id="backSlotPreview">
+                <span>➕ Back Side Photo</span>
+                <span style="font-size:10px; color:#64748b; font-weight:400;">Click karke chunein</span>
+            </div>
+        </div>
+        <input type="file" id="idFrontInput" accept="image/*" style="display:none;" onchange="handleIdImageSelect(event, 'front')">
+        <input type="file" id="idBackInput" accept="image/*" style="display:none;" onchange="handleIdImageSelect(event, 'back')">
+
+        <button type="button" class="add-id-btn" onclick="addIdCardToList()">➕ Is ID Card ko List mein Jodein</button>
+
+        <div id="idCardList" class="file-list" style="margin-bottom: 14px;"></div>
+
+        <label class="label">3. Page par ID Layout Chunein</label>
+        <div class="grid-mode">
+            <button type="button" onclick="setIdLayout('top-bottom')" id="btn-layout-tb" class="mode-btn active">⬆️⬇️ Upar - Niche<span>Top & Bottom</span></button>
+            <button type="button" onclick="setIdLayout('side-by-side')" id="btn-layout-sb" class="mode-btn">⬅️➡️ Sath - Sath<span>Side by Side</span></button>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+            <label class="label">4. ID Print Color Mode</label>
+            <select id="idColorMode" onchange="calculateIdBill()">
+                <option value="bw">Black & White (1st ₹10 | Extra ₹3)</option>
+                <option value="color">Color Print (1st ₹15 | Extra ₹10)</option>
             </select>
         </div>
-        <div>
-            <label class="label">Copies (SET)</label>
-            <input type="number" id="copies" value="1" min="1" max="50" onchange="calculateBill()">
-        </div>
     </div>
+
+    <!-- COMMON BILLING & SUBMIT -->
     <div class="bill-box">
         <div>
             <p class="bill-label">Total Payable Amount</p>
             <p id="sheetInfo" class="sheet-info">0 Sheets lagengi</p>
-            <p id="discountBadge" class="discount-badge">✅ Bulk Discount Applied!</p>
+            <p id="discountBadge" class="discount-badge">✅ Extra Copy / Bulk Discount Applied!</p>
         </div>
         <div class="price">₹<span id="totalPrice">0</span></div>
     </div>
-    <button onclick="sendToPrint()" id="payBtn" disabled class="pay-btn">Pay & Auto Print Karein</button>
+    <button onclick="processAndPrint()" id="payBtn" disabled class="pay-btn">Pay & Auto Print Karein</button>
 </div>
+
 <div class="footer">
     <a onclick="openModal('contactModal')">Contact Us</a> | <a onclick="openModal('privacyModal')">Privacy Policy</a> | <a onclick="openModal('termsModal')">Terms & Conditions</a> | <a onclick="openModal('refundModal')">Refund Policy</a>
 </div>
+
+<!-- CROP & ROTATE MODAL -->
+<div id="cropModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3>✂️ Photo Sidha (Rotate) aur Crop Karein</h3>
+        <div class="crop-container">
+            <img id="cropImageTarget" src="">
+        </div>
+        <div class="crop-controls">
+            <button type="button" class="ctrl-btn" style="background:#e2e8f0; color:#1e293b;" onclick="rotateCropper(-90)">↺ Left 90°</button>
+            <button type="button" class="ctrl-btn" style="background:#e2e8f0; color:#1e293b;" onclick="rotateCropper(90)">↻ Right 90°</button>
+            <button type="button" class="ctrl-btn" style="background:#16a34a; color:#fff;" onclick="applyCrop()">✅ Done / Save</button>
+        </div>
+        <button type="button" class="ctrl-btn" style="width:100%; margin-top:8px; background:#fee2e2; color:#dc2626;" onclick="cancelCrop()">Cancel</button>
+    </div>
+</div>
+
+<!-- POLICY MODALS -->
 <div id="contactModal" class="modal-overlay" onclick="closeModal('contactModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Contact Us</h3>
-        <p><strong>Business / Shop Name:</strong> Tanisha Cyber Cafe (Self Print Service - Main Shop)<br><strong>Phone / WhatsApp:</strong> +91 7357900373<br><strong>Email:</strong> hryofficial.in@gmail.com<br><strong>Address:</strong> Gali No 5, T Point, Satguru Enclave, Opp. Maruti Gate 1, Gurgaon, Haryana - 122015<br><strong>Working Hours:</strong> 9:00 AM – 8:00 PM (Mon - Sun)</p>
-        <button class="close-btn" onclick="closeModal('contactModal')">Close</button>
+        <p style="font-size:13px; color:#4b5563; line-height:1.6;"><strong>Business / Shop Name:</strong> Tanisha Cyber Cafe (Self Print Service - Main Shop)<br><strong>Phone / WhatsApp:</strong> +91 7357900373<br><strong>Email:</strong> hryofficial.in@gmail.com<br><strong>Address:</strong> Gali No 5, T Point, Satguru Enclave, Opp. Maruti Gate 1, Gurgaon, Haryana - 122015<br><strong>Working Hours:</strong> 9:00 AM – 8:00 PM (Mon - Sun)</p>
+        <button class="ctrl-btn" style="width:100%; background:#2563eb; color:#fff;" onclick="closeModal('contactModal')">Close</button>
     </div>
 </div>
 <div id="privacyModal" class="modal-overlay" onclick="closeModal('privacyModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Privacy Policy</h3>
-        <ul><li><strong>File Security:</strong> PDF aur Photos ka upyog sirf printing ke liye hota hai aur baad mein delete kar di jati hain.</li><li><strong>Payment Safety:</strong> Sabhi payments Cashfree Payment Gateway ke surakshit madhyam se hoti hain.</li></ul>
-        <button class="close-btn" onclick="closeModal('privacyModal')">Close</button>
+        <ul style="font-size:13px; color:#4b5563; line-height:1.6;"><li><strong>File Security:</strong> PDF aur Photos ka upyog sirf printing ke liye hota hai aur baad mein delete kar di jati hain.</li><li><strong>Payment Safety:</strong> Sabhi payments Cashfree Payment Gateway ke surakshit madhyam se hoti hain.</li></ul>
+        <button class="ctrl-btn" style="width:100%; background:#2563eb; color:#fff;" onclick="closeModal('privacyModal')">Close</button>
     </div>
 </div>
 <div id="termsModal" class="modal-overlay" onclick="closeModal('termsModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Terms & Conditions</h3>
-        <ul><li>Print order dene se pehle file, page count aur copies ki janch khud karein.</li><li>Payment ke turant baad printing shuru ho jati hai.</li></ul>
-        <button class="close-btn" onclick="closeModal('termsModal')">Close</button>
+        <ul style="font-size:13px; color:#4b5563; line-height:1.6;"><li>Print order dene se pehle file, page count aur copies ki janch khud karein.</li><li>Payment ke turant baad printing shuru ho jati hai.</li></ul>
+        <button class="ctrl-btn" style="width:100%; background:#2563eb; color:#fff;" onclick="closeModal('termsModal')">Close</button>
     </div>
 </div>
 <div id="refundModal" class="modal-overlay" onclick="closeModal('refundModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Refund & Cancellation Policy</h3>
-        <ul><li><strong>Cancellation:</strong> Order place hone ke baad cancel nahi kiya ja sakta.</li><li><strong>Refund:</strong> Technical kharabi ke karan print na nikalne par 5-7 din mein 100% refund milega.</li></ul>
-        <button class="close-btn" onclick="closeModal('refundModal')">Close</button>
+        <ul style="font-size:13px; color:#4b5563; line-height:1.6;"><li><strong>Cancellation:</strong> Order place hone ke baad cancel nahi kiya ja sakta.</li><li><strong>Refund:</strong> Technical kharabi ke karan print na nikalne par 5-7 din mein 100% refund milega.</li></ul>
+        <button class="ctrl-btn" style="width:100%; background:#2563eb; color:#fff;" onclick="closeModal('refundModal')">Close</button>
     </div>
 </div>
+<link rel="stylesheet" href="https://cloudflare.com">
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
 
 <script>
-    let selectedFiles = [];
-    let totalPages = 0;
+    let activeTab = 'doc';
+    let docItems = [];
     let printMode = 'single';
+    let idSideType = 'double';
+    let idLayout = 'top-bottom';
+    let tempFrontDataUrl = null;
+    let tempBackDataUrl = null;
+    let idCardList = [];
+    let cropperInstance = null;
+    let cropCallback = null;
 
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-    document.getElementById('pdfFile').addEventListener('change', async function(e) {
-        const newFiles = Array.from(e.target.files);
-        for (const file of newFiles) {
+    function switchTab(tab) {
+        activeTab = tab;
+        document.getElementById('tab-doc').classList.toggle('active', tab === 'doc');
+        document.getElementById('tab-id').classList.toggle('active', tab === 'id');
+        document.getElementById('section-doc').style.display = tab === 'doc' ? 'block' : 'none';
+        document.getElementById('section-id').style.display = tab === 'id' ? 'block' : 'none';
+        if (tab === 'doc') calculateDocBill();
+        else calculateIdBill();
+    }
+
+    function openCropper(imageSrc, aspectRatio, callback) {
+        const modal = document.getElementById('cropModal');
+        const img = document.getElementById('cropImageTarget');
+        img.src = imageSrc;
+        modal.style.display = 'flex';
+        cropCallback = callback;
+        if (cropperInstance) cropperInstance.destroy();
+        cropperInstance = new Cropper(img, {
+            aspectRatio: aspectRatio || NaN,
+            viewMode: 1,
+            autoCropArea: 0.9,
+            responsive: true
+        });
+    }
+
+    function rotateCropper(deg) {
+        if (cropperInstance) cropperInstance.rotate(deg);
+    }
+
+    function applyCrop() {
+        if (!cropperInstance) return;
+        const canvas = cropperInstance.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, fillColor: '#fff' });
+        const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        cropperInstance.destroy();
+        cropperInstance = null;
+        document.getElementById('cropModal').style.display = 'none';
+        if (cropCallback) cropCallback(croppedDataUrl);
+    }
+
+    function cancelCrop() {
+        if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
+        document.getElementById('cropModal').style.display = 'none';
+    }
+
+    document.getElementById('docFiles').addEventListener('change', async function(e) {
+        const files = Array.from(e.target.files);
+        for (const file of files) {
             if (file.type === 'application/pdf') {
-                const pages = await countPDFPages(file);
-                selectedFiles.push({ file, pages, isImage: false });
-            } else if (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/jpg') {
-                selectedFiles.push({ file, pages: 1, isImage: true });
+                const arrayBuffer = await file.arrayBuffer();
+                const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer);
+                const count = pdfDoc.getPageCount();
+                const allPages = Array.from({ length: count }, (_, i) => i + 1);
+                docItems.push({ file, name: file.name, type: 'pdf', totalPages: count, selectedPages: allPages, rangeStr: 'All' });
+            } else if (file.type.startsWith('image/')) {
+                const dataUrl = await fileToDataUrl(file);
+                docItems.push({ file, name: file.name, type: 'img', totalPages: 1, selectedPages:, rangeStr: '1', dataUrl });
             } else {
                 alert(file.name + " support nahi karta. Sirf PDF, JPG ya PNG chunein.");
             }
         }
         e.target.value = '';
-        renderFileList();
+        renderDocList();
     });
 
-    function countPDFPages(file) {
+    function fileToDataUrl(file) {
         return new Promise((resolve) => {
             const reader = new FileReader();
-            reader.onload = function() {
-                const matches = reader.result.match(/\/Type[\s]*\/Page[^s]/g);
-                resolve(matches ? matches.length : 1);
-            };
-            reader.readAsBinaryString(file);
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(file);
         });
     }
 
-    function previewPDF(index) {
-        const fileURL = URL.createObjectURL(selectedFiles[index].file);
-        window.open(fileURL, '_blank');
+    function parsePageRange(rangeStr, maxPages) {
+        const clean = rangeStr.trim().toLowerCase();
+        if (!clean || clean === 'all') return Array.from({ length: maxPages }, (_, i) => i + 1);
+        const pages = new Set();
+        const parts = clean.split(',');
+        for (const part of parts) {
+            if (part.includes('-')) {
+                const [start, end] = part.split('-').map(n => parseInt(n.trim()));
+                if (!isNaN(start) && !isNaN(end)) {
+                    for (let i = Math.max(1, start); i <= Math.min(maxPages, end); i++) pages.add(i);
+                }
+            } else {
+                const num = parseInt(part.trim());
+                if (!isNaN(num) && num >= 1 && num <= maxPages) pages.add(num);
+            }
+        }
+        return pages.size > 0 ? Array.from(pages).sort((a, b) => a - b) : Array.from({ length: maxPages }, (_, i) => i + 1);
     }
 
-    function removePDF(index) {
-        selectedFiles.splice(index, 1);
-        renderFileList();
+    function updatePdfRange(index, val) {
+        docItems[index].rangeStr = val;
+        docItems[index].selectedPages = parsePageRange(val, docItems[index].totalPages);
+        renderDocList(true);
     }
 
-    function renderFileList() {
-        const fileListDiv = document.getElementById('fileList');
-        if (selectedFiles.length === 0) {
-            totalPages = 0;
-            fileListDiv.style.display = 'none';
-            document.getElementById('pageInfo').style.display = 'none';
-            document.getElementById('payBtn').disabled = true;
-            document.getElementById('sheetInfo').innerText = '0 Sheets lagengi';
-            document.getElementById('totalPrice').innerText = '0';
-            document.getElementById('discountBadge').style.display = 'none';
+    function cropDocImage(index) {
+        openCropper(docItems[index].dataUrl, NaN, (newDataUrl) => {
+            docItems[index].dataUrl = newDataUrl;
+            renderDocList();
+        });
+    }
+
+    function previewDocItem(index) {
+        const item = docItems[index];
+        if (item.type === 'img') {
+            const win = window.open();
+            win.document.write(`<img src="${item.dataUrl}" style="max-width:100%;">`);
+        } else {
+            window.open(URL.createObjectURL(item.file), '_blank');
+        }
+    }
+
+    function removeDocItem(index) {
+        docItems.splice(index, 1);
+        renderDocList();
+    }
+
+    function renderDocList(skipInputRebuild = false) {
+        const listDiv = document.getElementById('docFileList');
+        if (docItems.length === 0) {
+            listDiv.style.display = 'none';
+            document.getElementById('docPageInfo').style.display = 'none';
+            calculateDocBill();
             return;
         }
-
-        totalPages = 0;
-        let listHTML = '';
-        selectedFiles.forEach((item, index) => {
-            totalPages += item.pages;
-            const icon = item.isImage ? '🖼️' : '📄';
-            listHTML += `
+        let totalSelectedPages = 0;
+        let html = '';
+        docItems.forEach((item, idx) => {
+            totalSelectedPages += item.selectedPages.length;
+            const icon = item.type === 'img' ? '🖼️' : '📄';
+            const cropBtn = item.type === 'img' ? `<button type="button" class="btn-mini btn-crop" onclick="cropDocImage(${idx})">✂️ Crop/Rotate</button>` : '';
+            const rangeRow = item.type === 'pdf' ? `
+                <div class="page-range-row">
+                    <span>Pages (Total ${item.totalPages}):</span>
+                    <input type="text" class="page-range-input" value="${item.rangeStr}" placeholder="e.g. All or 1,3,5-8" onchange="updatePdfRange(${idx}, this.value)">
+                    <strong>(${item.selectedPages.length}p)</strong>
+                </div>` : '';
+            html += `
                 <div class="file-item">
-                    <span class="file-name" title="${item.file.name}">${icon} ${item.file.name}</span>
-                    <div class="file-actions">
-                        <strong>${item.pages}p</strong>
-                        <button type="button" class="btn-mini btn-prev" onclick="previewPDF(${index})">👁️ View</button>
-                        <button type="button" class="btn-mini btn-del" onclick="removePDF(${index})">❌</button>
+                    <div class="file-top">
+                        <span class="file-name">${icon} ${item.name}</span>
+                        <div class="file-actions">
+                            ${cropBtn}
+                            <button type="button" class="btn-mini btn-prev" onclick="previewDocItem(${idx})">👁️</button>
+                            <button type="button" class="btn-mini btn-del" onclick="removeDocItem(${idx})">❌</button>
+                        </div>
                     </div>
+                    ${rangeRow}
                 </div>`;
         });
-
-        fileListDiv.innerHTML = listHTML;
-        fileListDiv.style.display = 'block';
-        document.getElementById('fileCount').innerText = selectedFiles.length;
-        document.getElementById('pageCount').innerText = totalPages;
-        document.getElementById('pageInfo').style.display = 'block';
-        document.getElementById('payBtn').disabled = false;
-        calculateBill();
+        if (!skipInputRebuild) listDiv.innerHTML = html;
+        listDiv.style.display = 'block';
+        document.getElementById('docFileCount').innerText = docItems.length;
+        document.getElementById('docPageCount').innerText = totalSelectedPages;
+        document.getElementById('docPageInfo').style.display = 'block';
+        calculateDocBill();
     }
 
-    function handleColorChange() {
-        const color = document.getElementById('colorMode').value;
+    function handleDocColorChange() {
+        const color = document.getElementById('docColorMode').value;
         const duplexBtn = document.getElementById('btn-duplex');
         const grid = document.getElementById('printModeGrid');
         if (color === 'color') {
@@ -219,72 +402,36 @@
             duplexBtn.style.display = 'block';
             grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
         }
-        calculateBill();
+        calculateDocBill();
     }
 
     function setMode(mode) {
         printMode = mode;
-        document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('#printModeGrid .mode-btn').forEach(b => b.classList.remove('active'));
         document.getElementById('btn-' + mode).classList.add('active');
-        calculateBill();
+        calculateDocBill();
     }
 
-    function calculateBill() {
-        if (totalPages === 0) return;
-        const color = document.getElementById('colorMode').value;
-        const copies = parseInt(document.getElementById('copies').value) || 1;
-        let sheetsPerCopy = (printMode === 'single') ? totalPages : Math.ceil(totalPages / 2);
-        let totalUnits = sheetsPerCopy * copies;
-        let totalPagesAll = totalPages * copies;
+    function calculateDocBill() {
+        const pagesPerSet = docItems.reduce((sum, item) => sum + item.selectedPages.length, 0);
+        if (pagesPerSet === 0) {
+            document.getElementById('sheetInfo').innerText = '0 Sheets lagengi';
+            document.getElementById('totalPrice').innerText = '0';
+            document.getElementById('discountBadge').style.display = 'none';
+            document.getElementById('payBtn').disabled = true;
+            return;
+        }
+        const color = document.getElementById('docColorMode').value;
+        const copies = Math.max(1, parseInt(document.getElementById('docCopies').value) || 1);
+        const extraCopies = copies - 1;
         let totalAmount = 0;
-        let hasDiscount = false;
 
         if (printMode === 'single') {
             if (color === 'bw') {
-                if (totalUnits <= 20) totalAmount = totalUnits * 5;
-                else if (totalUnits <= 50) { totalAmount = (20 * 5) + ((totalUnits - 20) * 4); hasDiscount = true; }
-                else { totalAmount = (20 * 5) + (30 * 4) + ((totalUnits - 50) * 3); hasDiscount = true; }
+                if (pagesPerSet <= 20) totalAmount += pagesPerSet * 5;
+                else if (pagesPerSet <= 50) totalAmount += (20 * 5) + ((pagesPerSet - 20) * 4);
+                else totalAmount += (20 * 5) + (30 * 4) + ((pagesPerSet - 50) * 3);
+                totalAmount += extraCopies * pagesPerSet * 3;
             } else {
-                if (totalUnits <= 10) totalAmount = totalUnits * 10;
-                else { totalAmount = (10 * 10) + ((totalUnits - 10) * 5); hasDiscount = true; }
-            }
-        } else {
-            if (color === 'bw') {
-                if (totalPagesAll <= 20) totalAmount = Math.ceil(totalPagesAll / 2) * 10;
-                else if (totalPagesAll <= 50) { totalAmount = (10 * 10) + (Math.ceil((totalPagesAll - 20) / 2) * 6); hasDiscount = true; }
-                else { totalAmount = (10 * 10) + (15 * 6) + (Math.ceil((totalPagesAll - 50) / 2) * 5); hasDiscount = true; }
-            } else {
-                if (totalPagesAll <= 10) totalAmount = Math.ceil(totalPagesAll / 2) * 15;
-                else { totalAmount = (5 * 15) + (Math.ceil((totalPagesAll - 10) / 2) * 10); hasDiscount = true; }
-            }
-        }
-        document.getElementById('sheetInfo').innerText = totalUnits + ' Sheets (' + printMode.toUpperCase() + ')';
-        document.getElementById('totalPrice').innerText = totalAmount;
-        document.getElementById('discountBadge').style.display = hasDiscount ? 'block' : 'none';
-    }
-
-    async function sendToPrint() {
-        if (selectedFiles.length === 0) return;
-        const formData = new FormData();
-        for (let i = 0; i < selectedFiles.length; i++) {
-            formData.append('files', selectedFiles[i].file);
-        }
-        formData.append('shopId', 'SHOP_101');
-        formData.append('printType', printMode);
-        formData.append('copies', document.getElementById('copies').value);
-
-        document.getElementById('payBtn').innerText = "Converting & Sending to Printer...";
-        document.getElementById('payBtn').disabled = true;
-        try {
-            const res = await fetch('/api/print-order', { method: 'POST', body: formData });
-            const data = await res.json();
-            alert(data.message);
-        } catch (err) {
-            alert("Backend Server chalu nahi hai!");
-        }
-        document.getElementById('payBtn').innerText = "Pay & Auto Print Karein";
-        document.getElementById('payBtn').disabled = false;
-    }
-</script>
-</body>
-</html>
+                if (pagesPerSet <= 10) totalAmount += pagesPerSet * 10;
+                else totalAmount += (10 * 10) + ((pagesPerSet - 10) * 5);
