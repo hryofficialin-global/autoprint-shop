@@ -285,7 +285,7 @@
                 docItems.push({ file, name: file.name, type: 'pdf', totalPages: count, selectedPages: allPages, rangeStr: 'All' });
             } else if (file.type.startsWith('image/')) {
                 const dataUrl = await fileToDataUrl(file);
-                docItems.push({ file, name: file.name, type: 'img', totalPages: 1, selectedPages:, rangeStr: '1', dataUrl });
+                docItems.push({ file, name: file.name, type: 'img', totalPages: 1, selectedPages: new Array(1).fill(1), rangeStr: '1', dataUrl });
             } else {
                 alert(file.name + " support nahi karta. Sirf PDF, JPG ya PNG chunein.");
             }
