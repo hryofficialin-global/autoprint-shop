@@ -187,6 +187,13 @@
         <div class="crop-container">
             <img id="cropImageTarget" src="">
         </div>
+        <div style="margin-top: 10px; background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 4px;">
+                <span>🔄 Fine Rotate (Tirchi photo sidhi karein):</span>
+                <span id="rotateAngleLabel">0°</span>
+            </div>
+            <input type="range" id="rotateSlider" min="-45" max="45" value="0" step="1" style="width: 100%; cursor: pointer;" oninput="fineRotateCropper(this.value)">
+        </div>
         <div class="crop-controls">
             <button type="button" class="ctrl-btn" style="background:#e2e8f0; color:#1e293b;" onclick="rotateCropper(-90)">↺ Left 90°</button>
             <button type="button" class="ctrl-btn" style="background:#e2e8f0; color:#1e293b;" onclick="rotateCropper(90)">↻ Right 90°</button>
@@ -250,25 +257,40 @@
         else calculateIdBill();
     }
 
+    let baseRotation = 0;
+
     function openCropper(imageSrc, aspectRatio, callback) {
         const modal = document.getElementById('cropModal');
         const img = document.getElementById('cropImageTarget');
         img.src = imageSrc;
         modal.style.display = 'flex';
         cropCallback = callback;
+        baseRotation = 0;
+        document.getElementById('rotateSlider').value = 0;
+        document.getElementById('rotateAngleLabel').innerText = '0°';
+
         if (cropperInstance) cropperInstance.destroy();
         cropperInstance = new Cropper(img, {
-            aspectRatio: aspectRatio || NaN,
+            aspectRatio: NaN,
             viewMode: 1,
             autoCropArea: 0.9,
-            responsive: true
+            responsive: true,
+            dragMode: 'move'
         });
     }
 
     function rotateCropper(deg) {
-        if (cropperInstance) cropperInstance.rotate(deg);
+        if (!cropperInstance) return;
+        baseRotation = (baseRotation + deg) % 360;
+        const fineDeg = parseInt(document.getElementById('rotateSlider').value) || 0;
+        cropperInstance.rotateTo(baseRotation + fineDeg);
     }
-
+    function fineRotateCropper(val) {
+        if (!cropperInstance) return;
+        const fineDeg = parseInt(val) || 0;
+        document.getElementById('rotateAngleLabel').innerText = fineDeg + '°';
+        cropperInstance.rotateTo(baseRotation + fineDeg);
+    }
     function applyCrop() {
         if (!cropperInstance) return;
         const canvas = cropperInstance.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, fillColor: '#fff' });
