@@ -32,20 +32,16 @@
         .price { font-size: 26px; font-weight: 800; color: #111827; }
         .pay-btn { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
         .pay-btn:disabled { background: #d1d5db; cursor: not-allowed; }
-        
-        /* Footer & Policy Modal Styles */
         .footer { max-width: 420px; width: 100%; text-align: center; margin-top: 16px; font-size: 12px; color: #6b7280; line-height: 1.8; }
         .footer a { color: #2563eb; text-decoration: none; font-weight: 500; margin: 0 6px; cursor: pointer; }
-        .footer a:hover { text-decoration: underline; }
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
-        .modal-box { background: #fff; padding: 22px; border-radius: 14px; max-width: 420px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-box { background: #fff; padding: 22px; border-radius: 14px; max-width: 420px; width: 100%; max-height: 80vh; overflow-y: auto; }
         .modal-box h3 { margin-top: 0; color: #1f2937; font-size: 18px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
         .modal-box p, .modal-box li { font-size: 13px; color: #4b5563; line-height: 1.6; }
         .close-btn { width: 100%; margin-top: 14px; padding: 10px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
     </style>
 </head>
 <body>
-
 <div class="card">
     <div class="header">
         <div>
@@ -54,30 +50,20 @@
         </div>
         <span class="badge">Main Shop</span>
     </div>
-
-    <div class="offer-banner">
-        🎉 Bulk Offer: Ek sath jyada PDF upload karein aur 20+ / 50+ pages par extra discount paayein!
-    </div>
-
+    <div class="offer-banner">🎉 Bulk Offer: Ek sath jyada PDF upload karein aur 20+ / 50+ pages par extra discount paayein!</div>
     <div style="margin-bottom: 18px;">
         <label class="label">1. Apni PDF Files Chunein (Ek ya Ek se Jyada)</label>
         <input type="file" id="pdfFile" accept="application/pdf" multiple class="file-box">
         <div id="fileList" class="file-list"></div>
         <p id="pageInfo" class="page-info">Total Files: <strong id="fileCount">0</strong> | Total Pages: <strong id="pageCount">0</strong></p>
     </div>
-
     <div>
         <label class="label">2. Print Type Chunein</label>
         <div class="grid-mode" id="printModeGrid">
-            <button type="button" onclick="setMode('single')" id="btn-single" class="mode-btn active">
-                1-Sided<span>Normal Page</span>
-            </button>
-            <button type="button" onclick="setMode('duplex')" id="btn-duplex" class="mode-btn">
-                2-Sided<span>Front & Back</span>
-            </button>
+            <button type="button" onclick="setMode('single')" id="btn-single" class="mode-btn active">1-Sided<span>Normal Page</span></button>
+            <button type="button" onclick="setMode('duplex')" id="btn-duplex" class="mode-btn">2-Sided<span>Front & Back</span></button>
         </div>
     </div>
-
     <div class="grid-2">
         <div>
             <label class="label">Color Mode</label>
@@ -91,7 +77,6 @@
             <input type="number" id="copies" value="1" min="1" max="50" onchange="calculateBill()">
         </div>
     </div>
-
     <div class="bill-box">
         <div>
             <p class="bill-label">Total Payable Amount</p>
@@ -100,61 +85,163 @@
         </div>
         <div class="price">₹<span id="totalPrice">0</span></div>
     </div>
-
-    <button onclick="sendToPrint()" id="payBtn" disabled class="pay-btn">
-        Pay & Auto Print Karein
-    </button>
+    <button onclick="sendToPrint()" id="payBtn" disabled class="pay-btn">Pay & Auto Print Karein</button>
 </div>
-
-<!-- Footer Links for Payment Gateway Compliance -->
 <div class="footer">
-    <a onclick="openModal('contactModal')">Contact Us</a> |
-    <a onclick="openModal('privacyModal')">Privacy Policy</a> |
-    <a onclick="openModal('termsModal')">Terms & Conditions</a> |
-    <a onclick="openModal('refundModal')">Refund Policy</a>
+    <a onclick="openModal('contactModal')">Contact Us</a> | <a onclick="openModal('privacyModal')">Privacy Policy</a> | <a onclick="openModal('termsModal')">Terms & Conditions</a> | <a onclick="openModal('refundModal')">Refund Policy</a>
 </div>
-
-<!-- 1. Contact Us Modal -->
 <div id="contactModal" class="modal-overlay" onclick="closeModal('contactModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Contact Us</h3>
-        <p>Kisi bhi print ya payment sahayata ke liye neeche diye gaye vivaran par sampark karein:</p>
-        <p>
-            <strong>Business / Shop Name:</strong> Tanisha Cyber Cafe (Self Print Service - Main Shop)<br>
-            <strong>Phone / WhatsApp:</strong> +91 7357900373<br>
-            <strong>Email:</strong> hryofficial.in@gmail.com<br>
-            <strong>Address:</strong> Gali No 5, T Point, Satguru Enclave, Opp. Maruti Gate 1, Gurgaon, Haryana - 122015<br>
-            <strong>Working Hours:</strong> 9:00 AM – 8:00 PM (Mon - Sun)
-        </p>
+        <p><strong>Business / Shop Name:</strong> Tanisha Cyber Cafe (Self Print Service - Main Shop)<br><strong>Phone / WhatsApp:</strong> +91 7357900373<br><strong>Email:</strong> hryofficial.in@gmail.com<br><strong>Address:</strong> Gali No 5, T Point, Satguru Enclave, Opp. Maruti Gate 1, Gurgaon, Haryana - 122015<br><strong>Working Hours:</strong> 9:00 AM – 8:00 PM (Mon - Sun)</p>
         <button class="close-btn" onclick="closeModal('contactModal')">Close</button>
     </div>
 </div>
-
-<!-- 2. Privacy Policy Modal -->
 <div id="privacyModal" class="modal-overlay" onclick="closeModal('privacyModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Privacy Policy</h3>
-        <p>Tanisha Cyber Cafe aapki privacy ka poora samman karta hai:</p>
-        <ul>
-            <li><strong>File Security:</strong> Aapke dwara upload ki gayi PDF files ka upyog sirf printing ke liye kiya jata hai aur print hone ke baad unhein server se delete kar diya jata hai.</li>
-            <li><strong>Payment Safety:</strong> Sabhi online payments Cashfree Payment Gateway ke surakshit aur encrypted madhyam se kiye jate hain. Hum aapke card ya UPI details store nahi karte.</li>
-            <li><strong>Data Sharing:</strong> Hum aapka koi bhi data kisi third-party ko nahi bechte ya share nahi karte.</li>
-        </ul>
+        <ul><li><strong>File Security:</strong> PDF files ka upyog sirf printing ke liye hota hai aur baad mein delete kar di jati hain.</li><li><strong>Payment Safety:</strong> Sabhi payments Cashfree Payment Gateway ke surakshit madhyam se hoti hain.</li></ul>
         <button class="close-btn" onclick="closeModal('privacyModal')">Close</button>
     </div>
 </div>
-
-<!-- 3. Terms & Conditions Modal -->
 <div id="termsModal" class="modal-overlay" onclick="closeModal('termsModal')">
     <div class="modal-box" onclick="event.stopPropagation()">
         <h3>Terms & Conditions</h3>
-        <ul>
-            <li>Print order dene se pehle apni PDF file, page count, color mode aur copies ki janch khud karein.</li>
-            <li>Kisi bhi gair-kanooni (illegal) ya copyright-violating document ko print karna mana hai.</li>
-            <li>Payment safal (successful) hone ke turant baad printing prakriya shuru ho jati hai.</li>
-        </ul>
+        <ul><li>Print order dene se pehle PDF file, page count aur copies ki janch khud karein.</li><li>Payment ke turant baad printing shuru ho jati hai.</li></ul>
         <button class="close-btn" onclick="closeModal('termsModal')">Close</button>
     </div>
 </div>
+<div id="refundModal" class="modal-overlay" onclick="closeModal('refundModal')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3>Refund & Cancellation Policy</h3>
+        <ul><li><strong>Cancellation:</strong> Order place hone ke baad cancel nahi kiya ja sakta.</li><li><strong>Refund:</strong> Technical kharabi ke karan print na nikalne par 5-7 din mein 100% refund milega.</li></ul>
+        <button class="close-btn" onclick="closeModal('refundModal')">Close</button>
+    </div>
+</div>
 
-<!-- 4. Refund & Cancellation Policy Modal -->
+<script>
+    let totalPages = 0;
+    let printMode = 'single';
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    document.getElementById('pdfFile').addEventListener('change', async function(e) {
+        const files = Array.from(e.target.files);
+        const fileListDiv = document.getElementById('fileList');
+        if (files.length === 0) {
+            totalPages = 0;
+            fileListDiv.style.display = 'none';
+            document.getElementById('pageInfo').style.display = 'none';
+            document.getElementById('payBtn').disabled = true;
+            return;
+        }
+        totalPages = 0;
+        let listHTML = '';
+        for (const file of files) {
+            const pages = await countPDFPages(file);
+            totalPages += pages;
+            listHTML += `<div class="file-item"><span>📄 ${file.name}</span><strong>${pages} pgs</strong></div>`;
+        }
+        fileListDiv.innerHTML = listHTML;
+        fileListDiv.style.display = 'block';
+        document.getElementById('fileCount').innerText = files.length;
+        document.getElementById('pageCount').innerText = totalPages;
+        document.getElementById('pageInfo').style.display = 'block';
+        document.getElementById('payBtn').disabled = false;
+        calculateBill();
+    });
+
+    function countPDFPages(file) {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = function() {
+                const matches = reader.result.match(/\/Type[\s]*\/Page[^s]/g);
+                resolve(matches ? matches.length : 1);
+            };
+            reader.readAsBinaryString(file);
+        });
+    }
+
+    function handleColorChange() {
+        const color = document.getElementById('colorMode').value;
+        const duplexBtn = document.getElementById('btn-duplex');
+        const grid = document.getElementById('printModeGrid');
+        if (color === 'color') {
+            duplexBtn.style.display = 'none';
+            grid.style.gridTemplateColumns = '1fr';
+            if (printMode !== 'single') { setMode('single'); return; }
+        } else {
+            duplexBtn.style.display = 'block';
+            grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        }
+        calculateBill();
+    }
+
+    function setMode(mode) {
+        printMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('btn-' + mode).classList.add('active');
+        calculateBill();
+    }
+
+    function calculateBill() {
+        if (totalPages === 0) return;
+        const color = document.getElementById('colorMode').value;
+        const copies = parseInt(document.getElementById('copies').value) || 1;
+        let sheetsPerCopy = (printMode === 'single') ? totalPages : Math.ceil(totalPages / 2);
+        let totalUnits = sheetsPerCopy * copies;
+        let totalPagesAll = totalPages * copies;
+        let totalAmount = 0;
+        let hasDiscount = false;
+
+        if (printMode === 'single') {
+            if (color === 'bw') {
+                if (totalUnits <= 20) totalAmount = totalUnits * 5;
+                else if (totalUnits <= 50) { totalAmount = (20 * 5) + ((totalUnits - 20) * 4); hasDiscount = true; }
+                else { totalAmount = (20 * 5) + (30 * 4) + ((totalUnits - 50) * 3); hasDiscount = true; }
+            } else {
+                if (totalUnits <= 10) totalAmount = totalUnits * 10;
+                else { totalAmount = (10 * 10) + ((totalUnits - 10) * 5); hasDiscount = true; }
+            }
+        } else {
+            if (color === 'bw') {
+                if (totalPagesAll <= 20) totalAmount = Math.ceil(totalPagesAll / 2) * 10;
+                else if (totalPagesAll <= 50) { totalAmount = (10 * 10) + (Math.ceil((totalPagesAll - 20) / 2) * 6); hasDiscount = true; }
+                else { totalAmount = (10 * 10) + (15 * 6) + (Math.ceil((totalPagesAll - 50) / 2) * 5); hasDiscount = true; }
+            } else {
+                if (totalPagesAll <= 10) totalAmount = Math.ceil(totalPagesAll / 2) * 15;
+                else { totalAmount = (5 * 15) + (Math.ceil((totalPagesAll - 10) / 2) * 10); hasDiscount = true; }
+            }
+        }
+        document.getElementById('sheetInfo').innerText = totalUnits + ' Sheets (' + printMode.toUpperCase() + ')';
+        document.getElementById('totalPrice').innerText = totalAmount;
+        document.getElementById('discountBadge').style.display = hasDiscount ? 'block' : 'none';
+    }
+
+    async function sendToPrint() {
+        const fileInput = document.getElementById('pdfFile');
+        if (fileInput.files.length === 0) return;
+        const formData = new FormData();
+        for (let i = 0; i < fileInput.files.length; i++) {
+            formData.append('files', fileInput.files[i]);
+        }
+        formData.append('shopId', 'SHOP_101');
+        formData.append('printType', printMode);
+        formData.append('copies', document.getElementById('copies').value);
+
+        document.getElementById('payBtn').innerText = "Merging & Sending to Printer...";
+        document.getElementById('payBtn').disabled = true;
+        try {
+            const res = await fetch('/api/print-order', { method: 'POST', body: formData });
+            const data = await res.json();
+            alert(data.message);
+        } catch (err) {
+            alert("Backend Server chalu nahi hai!");
+        }
+        document.getElementById('payBtn').innerText = "Pay & Auto Print Karein";
+        document.getElementById('payBtn').disabled = false;
+    }
+</script>
+</body>
+</html>
