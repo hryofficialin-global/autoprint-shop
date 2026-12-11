@@ -13,7 +13,7 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
 // यहाँ अपना एडमिन पासवर्ड सेट करें
-const ADMIN_PASSWORD = process.env.ADMIN_PASS || "Tanisha@123";
+const ADMIN_PASSWORD = process.env.ADMIN_PASS || "Narender@7357";
 
 if (!fs.existsSync('uploads')) fs.mkdirSync('uploads');
 
