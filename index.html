@@ -821,17 +821,41 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
         if (!file) return;
         const rawDataUrl = await fileToDataUrl(file);
         e.target.value = '';
+
+        // Photo dalte hi bina kisi popup ke 1 second me Auto-Straighten + Auto-Corner + Auto-HD Ready!
         const autoCleanUrl = await smartAutoProcessId(rawDataUrl);
-        openCropper(autoCleanUrl, NaN, (croppedUrl) => {
+
+        if (side === 'front') {
+            tempFrontDataUrl = autoCleanUrl;
+            document.getElementById('frontSlotPreview').innerHTML = `
+                <img src="${autoCleanUrl}">
+                <span style="font-size:10.5px; color:#16a34a; font-weight:700;">✅ Front Auto-Ready!</span>
+                <button type="button" onclick="event.stopPropagation(); manualEditId('front')" style="margin-top:4px; background:#fef3c7; color:#b45309; border:1px solid #f59e0b; border-radius:5px; padding:2px 8px; font-size:10px; font-weight:700; cursor:pointer;">✂️ Edit / Rotate</button>
+            `;
+        } else {
+            tempBackDataUrl = autoCleanUrl;
+            document.getElementById('backSlotPreview').innerHTML = `
+                <img src="${autoCleanUrl}">
+                <span style="font-size:10.5px; color:#16a34a; font-weight:700;">✅ Back Auto-Ready!</span>
+                <button type="button" onclick="event.stopPropagation(); manualEditId('back')" style="margin-top:4px; background:#fef3c7; color:#b45309; border:1px solid #f59e0b; border-radius:5px; padding:2px 8px; font-size:10px; font-weight:700; cursor:pointer;">✂️ Edit / Rotate</button>
+            `;
+        }
+    }
+
+    function manualEditId(side) {
+        const currentUrl = side === 'front' ? tempFrontDataUrl : tempBackDataUrl;
+        if (!currentUrl) return;
+        openCropper(currentUrl, NaN, (editedUrl) => {
             if (side === 'front') {
-                tempFrontDataUrl = croppedUrl;
-                document.getElementById('frontSlotPreview').innerHTML = `<img src="${croppedUrl}"><span style="font-size:10px; color:#16a34a;">✅ Front Ready (Click to change)</span>`;
+                tempFrontDataUrl = editedUrl;
+                document.querySelector('#frontSlotPreview img').src = editedUrl;
             } else {
-                tempBackDataUrl = croppedUrl;
-                document.getElementById('backSlotPreview').innerHTML = `<img src="${croppedUrl}"><span style="font-size:10px; color:#16a34a;">✅ Back Ready (Click to change)</span>`;
+                tempBackDataUrl = editedUrl;
+                document.querySelector('#backSlotPreview img').src = editedUrl;
             }
         });
     }
+
 
 
     function addIdCardToList() {
