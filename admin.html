@@ -3,32 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Super Admin - Multi-Shop Control Panel</title>
+    <title>Super Admin - Master Control Panel</title>
     <style>
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: #f1f5f9; margin: 0; padding: 16px; display: flex; justify-content: center; }
-        .container { width: 100%; max-width: 720px; }
+        .container { width: 100%; max-width: 780px; }
         .card { background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); padding: 20px; margin-bottom: 18px; }
-        h2 { margin: 0 0 14px; color: #0f172a; font-size: 19px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        h2 { margin: 0 0 14px; color: #0f172a; font-size: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
         .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
         label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
-        input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px; font-size: 13.5px; }
+        input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px; font-size: 13px; }
         .btn { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
         .btn-green { background: #16a34a; }
         .btn-mini { border: none; padding: 6px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
         .shop-item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #f8fafc; }
-        .shop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .shop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
         .shop-title { font-weight: 700; font-size: 15px; color: #1e293b; }
+        .badge-vip { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
         .badge-active { background: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
         .badge-expired { background: #fee2e2; color: #b91c1c; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
-        .shop-meta { font-size: 12px; color: #64748b; line-height: 1.6; margin-bottom: 10px; }
+        .shop-meta { font-size: 12px; color: #475569; line-height: 1.7; margin-bottom: 10px; background: #fff; padding: 8px 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
         .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); z-index: 999; justify-content: center; align-items: center; padding: 14px; }
+        .modal-box { background: #fff; border-radius: 14px; padding: 18px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
     </style>
 </head>
 <body>
 <div class="container">
     <div class="card" id="loginCard">
-        <h2>🔐 Super Admin Login</h2>
+        <h2>🔐 Super Admin Master Login</h2>
         <div style="margin-bottom: 12px;">
             <label>Super Admin Password Dalein</label>
             <input type="password" id="superPassInput" placeholder="Apna Admin Password dalein">
@@ -38,8 +42,8 @@
 
     <div id="dashboardArea" style="display: none;">
         <div class="card">
-            <h2>➕ Nayi Shop Jodein / Recharge Karein</h2>
-            <div class="row-2">
+            <h2>➕ Nayi Shop Banayein / Edit Karein</h2>
+            <div class="row-3">
                 <div>
                     <label>Shop ID (e.g. SHOP_102)</label>
                     <input type="text" id="shopId" placeholder="SHOP_102">
@@ -48,31 +52,46 @@
                     <label>Dukaan Ka Naam</label>
                     <input type="text" id="shopName" placeholder="Sharma Cyber Cafe">
                 </div>
-            </div>
-            <div class="row-2">
                 <div>
-                    <label>Mobile / WhatsApp No.</label>
-                    <input type="text" id="shopPhone" placeholder="+91 9876543210">
+                    <label>Account Type (VIP / Paid)</label>
+                    <select id="isVIP" onchange="toggleVipFields()">
+                        <option value="false">💳 Paid Plan (Expiry + PC Limit)</option>
+                        <option value="true">⭐ VIP Mode (Unlimited / No Expiry)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row-3">
+                <div>
+                    <label>Mobile No.</label>
+                    <input type="text" id="shopPhone" placeholder="9876543210">
                 </div>
                 <div>
-                    <label>Shop Owner Password</label>
+                    <label>Owner Password</label>
                     <input type="text" id="ownerPass" value="1234">
+                </div>
+                <div>
+                    <label>4-Digit Recovery PIN</label>
+                    <input type="text" id="recoveryPin" value="1234" maxlength="4">
                 </div>
             </div>
             <div style="margin-bottom: 12px;">
                 <label>Dukaan Ka Pata (Address)</label>
                 <input type="text" id="shopAddress" placeholder="Main Market, Gurgaon">
             </div>
-            <div class="row-2">
+            <div class="row-3" id="paidFieldsRow">
                 <div>
                     <label>Validity / Expiry Date</label>
                     <input type="date" id="expiryDate">
                 </div>
                 <div>
+                    <label>Max PC Limit</label>
+                    <input type="number" id="maxDevices" value="2" min="1" max="50">
+                </div>
+                <div>
                     <label>Account Status</label>
                     <select id="shopActive">
-                        <option value="true">✅ Active (Chalu)</option>
-                        <option value="false">❌ Blocked (Band)</option>
+                        <option value="true">✅ Active</option>
+                        <option value="false">❌ Blocked</option>
                     </select>
                 </div>
             </div>
@@ -89,12 +108,47 @@
     </div>
 </div>
 
+<div class="modal" id="rateModal">
+    <div class="modal-box">
+        <h2 style="font-size:16px;">💰 Print Rates Set Karein: <span id="rateModalShopTitle" style="color:#2563eb;"></span></h2>
+        <input type="hidden" id="rateEditShopId">
+        <div class="row-2">
+            <div><label>1-Side B&W (1-20p) ₹</label><input type="number" id="r_bwSingle1to20"></div>
+            <div><label>1-Side B&W Extra Copy ₹</label><input type="number" id="r_bwSingleExtra"></div>
+        </div>
+        <div class="row-2">
+            <div><label>2-Side B&W (1-20p) ₹/sheet</label><input type="number" id="r_bwDuplex1to20"></div>
+            <div><label>2-Side B&W Extra ₹/sheet</label><input type="number" id="r_bwDuplexExtra"></div>
+        </div>
+        <div class="row-2">
+            <div><label>Color Print (1-10p) ₹</label><input type="number" id="r_color1to10"></div>
+            <div><label>Color Extra Copy ₹</label><input type="number" id="r_colorExtra"></div>
+        </div>
+        <div class="row-2">
+            <div><label>Single ID B&W ₹</label><input type="number" id="r_idSingleBW"></div>
+            <div><label>Single ID Color ₹</label><input type="number" id="r_idSingleColor"></div>
+        </div>
+        <div class="row-2">
+            <div><label>Front-Back ID B&W ₹</label><input type="number" id="r_idDoubleBW"></div>
+            <div><label>Front-Back ID Color ₹</label><input type="number" id="r_idDoubleColor"></div>
+        </div>
+        <div class="row-2" style="margin-top:10px;">
+            <button class="btn btn-green" onclick="saveShopRates()">✅ Save Rates</button>
+            <button class="btn" style="background:#64748b;" onclick="document.getElementById('rateModal').style.display='none'">Cancel</button>
+        </div>
+    </div>
+</div>
+
 <script>
     let savedPassword = "";
-
     const nextMonth = new Date();
     nextMonth.setDate(nextMonth.getDate() + 30);
-    document.getElementById('expiryDate').value = nextMonth.toISOString().split('T')[0];
+    document.getElementById('expiryDate').value = nextMonth.toISOString().split('T').at(0);
+
+    function toggleVipFields() {
+        const isVip = document.getElementById('isVIP').value === 'true';
+        document.getElementById('paidFieldsRow').style.opacity = isVip ? '0.4' : '1';
+    }
 
     async function loginAdmin() {
         const pass = document.getElementById('superPassInput').value.trim();
@@ -114,48 +168,45 @@
             body: JSON.stringify({ password: savedPassword })
         });
         const data = await res.json();
-        if (!data.success) {
-            alert(data.message);
-            return false;
-        }
+        if (!data.success) { alert(data.message); return false; }
 
+        window.allShopsData = data.shops;
         const container = document.getElementById('shopsListContainer');
         const shops = Object.values(data.shops);
-        const today = new Date().toISOString().split('T')[0];
-
-        if (shops.length === 0) {
-            container.innerHTML = "<p style='color:#64748b; font-size:13px;'>Abhi koi shop nahi judi hai.</p>";
-            return true;
-        }
+        const today = new Date().toISOString().split('T').at(0);
 
         let html = "";
         shops.forEach(s => {
-            const isExpired = !s.active || s.expiryDate < today;
-            const badge = isExpired
-                ? `<span class="badge-expired">Expired / Band</span>`
-                : `<span class="badge-active">Active (Valid till ${s.expiryDate})</span>`;
+            const isExpired = !s.isVIP && (!s.active || s.expiryDate < today);
+            let badge = s.isVIP
+                ? `<span class="badge-vip">⭐ VIP (Unlimited / Lifetime)</span>`
+                : (isExpired ? `<span class="badge-expired">Subscription Expired</span>` : `<span class="badge-active">Active till ${s.expiryDate}</span>`);
 
             const shopLink = `${window.location.origin}/?shop=${s.shopId}`;
+            const activeCount = Array.isArray(s.activeDevices) ? s.activeDevices.length : 0;
+                        const pcText = s.isVIP ? "Unlimited PCs" : `${activeCount} / ${s.maxDevices || 2} PCs Active`;
+            const extraBtns = !s.isVIP
+                ? `<button class="btn-mini" style="background:#dcfce7; color:#15803d;" onclick="extendPlan('${s.shopId}', 30)">➕ +30 Days</button> <button class="btn-mini" style="background:#e0f2fe; color:#0369a1;" onclick="addExtraPC('${s.shopId}')">💻 +1 Extra PC</button>`
+                : '';
 
-            html += `
-            <div class="shop-item">
+            html += `<div class="shop-item">
                 <div class="shop-header">
                     <span class="shop-title">${s.shopName} (${s.shopId})</span>
                     ${badge}
                 </div>
                 <div class="shop-meta">
                     📍 ${s.address || 'No Address'} | 📞 ${s.phone || 'N/A'}<br>
-                    🔑 Owner Pass: <strong>${s.ownerPass}</strong> | 🖨️ Total Print Orders: <strong>${s.totalOrders || 0}</strong>
+                    🔑 Password: <strong>${s.ownerPass}</strong> | 🛡️ Recovery PIN: <strong>${s.recoveryPin || '1234'}</strong> | 💻 <strong>${pcText}</strong> | 🖨️ Orders: <strong>${s.totalOrders || 0}</strong>
                 </div>
                 <div class="actions">
-                    <button class="btn-mini" style="background:#dbeafe; color:#1d4ed8;" onclick="copyLink('${shopLink}')">🔗 Copy Customer Link</button>
-                    <button class="btn-mini" style="background:#dcfce7; color:#15803d;" onclick="extendPlan('${s.shopId}', 30)">➕ +30 Days Recharge</button>
-                    <button class="btn-mini" style="background:#fef3c7; color:#b45309;" onclick="fillEditForm('${s.shopId}', '${s.shopName.replace(/'/g, "\\'")}', '${(s.address||'').replace(/'/g, "\\'")}', '${s.phone||''}', '${s.ownerPass}', '${s.expiryDate}', ${s.active})">✏️ Edit</button>
+                    <button class="btn-mini" style="background:#dbeafe; color:#1d4ed8;" onclick="copyLink('${shopLink}')">🔗 Copy Link</button>
+                    <button class="btn-mini" style="background:#f3e8ff; color:#7e22ce;" onclick="openRateModal('${s.shopId}')">💰 Set Print Rates</button>
+                    ${extraBtns}
+                    <button class="btn-mini" style="background:#fef3c7; color:#b45309;" onclick="fillEditForm('${s.shopId}')">✏️ Edit / Reset Pass</button>
                 </div>
             </div>`;
         });
         container.innerHTML = html;
-        window.allShopsData = data.shops;
         return true;
     }
 
@@ -164,16 +215,16 @@
             password: savedPassword,
             shopId: document.getElementById('shopId').value.trim(),
             shopName: document.getElementById('shopName').value.trim(),
+            isVIP: document.getElementById('isVIP').value === 'true',
             phone: document.getElementById('shopPhone').value.trim(),
             ownerPass: document.getElementById('ownerPass').value.trim(),
+            recoveryPin: document.getElementById('recoveryPin').value.trim(),
             address: document.getElementById('shopAddress').value.trim(),
             expiryDate: document.getElementById('expiryDate').value,
+            maxDevices: document.getElementById('maxDevices').value,
             active: document.getElementById('shopActive').value === 'true'
         };
-
-        if (!payload.shopId || !payload.shopName) {
-            return alert("Shop ID aur Dukaan ka Naam zaroori hai!");
-        }
+        if (!payload.shopId || !payload.shopName) return alert("Shop ID aur Shop Name zaroori hain!");
 
         const res = await fetch('/api/admin/save-shop', {
             method: 'POST',
@@ -182,47 +233,98 @@
         });
         const data = await res.json();
         alert(data.message);
-        if (data.success) {
-            document.getElementById('shopId').value = "";
-            document.getElementById('shopName').value = "";
-            document.getElementById('shopPhone').value = "";
-            document.getElementById('shopAddress').value = "";
-            loadShops();
-        }
+        if (data.success) loadShops();
     }
 
-    function fillEditForm(id, name, address, phone, pass, expiry, active) {
-        document.getElementById('shopId').value = id;
-        document.getElementById('shopName').value = name;
-        document.getElementById('shopAddress').value = address;
-        document.getElementById('shopPhone').value = phone;
-        document.getElementById('ownerPass').value = pass;
-        document.getElementById('expiryDate').value = expiry;
-        document.getElementById('shopActive').value = active ? 'true' : 'false';
+    function fillEditForm(id) {
+        const s = window.allShopsData[id];
+        if (!s) return;
+        document.getElementById('shopId').value = s.shopId;
+        document.getElementById('shopName').value = s.shopName;
+        document.getElementById('isVIP').value = s.isVIP ? 'true' : 'false';
+        document.getElementById('shopPhone').value = s.phone || '';
+        document.getElementById('ownerPass').value = s.ownerPass || '1234';
+        document.getElementById('recoveryPin').value = s.recoveryPin || '1234';
+        document.getElementById('shopAddress').value = s.address || '';
+        document.getElementById('expiryDate').value = s.expiryDate;
+        document.getElementById('maxDevices').value = s.maxDevices || 2;
+        document.getElementById('shopActive').value = s.active ? 'true' : 'false';
+        toggleVipFields();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function extendPlan(shopId, days) {
         const shop = window.allShopsData[shopId];
-        if (!shop) return;
         const today = new Date();
         const currentExp = new Date(shop.expiryDate);
         const baseDate = currentExp > today ? currentExp : today;
         baseDate.setDate(baseDate.getDate() + days);
-        const newExpiry = baseDate.toISOString().split('T')[0];
+        const newExpiry = baseDate.toISOString().split('T').at(0);
+
+        await fetch('/api/admin/save-shop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: savedPassword, ...shop, active: true, expiryDate: newExpiry })
+        });
+        alert(`${shop.shopName} ka plan ${newExpiry} tak badh gaya!`);
+        loadShops();
+    }
+
+    async function addExtraPC(shopId) {
+        const shop = window.allShopsData[shopId];
+        const newLimit = (shop.maxDevices || 2) + 1;
+        await fetch('/api/admin/save-shop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: savedPassword, ...shop, maxDevices: newLimit })
+        });
+        alert(`${shop.shopName} ki PC Limit badh kar ${newLimit} PC ho gayi hai!`);
+        loadShops();
+    }
+
+    function openRateModal(shopId) {
+        const shop = window.allShopsData[shopId];
+        const r = shop.rates || {};
+        document.getElementById('rateModalShopTitle').innerText = shop.shopName;
+        document.getElementById('rateEditShopId').value = shopId;
+        document.getElementById('r_bwSingle1to20').value = r.bwSingle1to20 ?? 5;
+        document.getElementById('r_bwSingleExtra').value = r.bwSingleExtra ?? 3;
+        document.getElementById('r_bwDuplex1to20').value = r.bwDuplex1to20 ?? 10;
+        document.getElementById('r_bwDuplexExtra').value = r.bwDuplexExtra ?? 5;
+        document.getElementById('r_color1to10').value = r.color1to10 ?? 10;
+        document.getElementById('r_colorExtra').value = r.colorExtra ?? 5;
+        document.getElementById('r_idSingleBW').value = r.idSingleBW ?? 5;
+        document.getElementById('r_idSingleColor').value = r.idSingleColor ?? 10;
+        document.getElementById('r_idDoubleBW').value = r.idDoubleBW ?? 10;
+        document.getElementById('r_idDoubleColor').value = r.idDoubleColor ?? 15;
+        document.getElementById('rateModal').style.display = 'flex';
+    }
+
+    async function saveShopRates() {
+        const shopId = document.getElementById('rateEditShopId').value;
+        const shop = window.allShopsData[shopId];
+        const updatedRates = {
+            ...shop.rates,
+            bwSingle1to20: Number(document.getElementById('r_bwSingle1to20').value),
+            bwSingleExtra: Number(document.getElementById('r_bwSingleExtra').value),
+            bwDuplex1to20: Number(document.getElementById('r_bwDuplex1to20').value),
+            bwDuplexExtra: Number(document.getElementById('r_bwDuplexExtra').value),
+            color1to10: Number(document.getElementById('r_color1to10').value),
+            colorExtra: Number(document.getElementById('r_colorExtra').value),
+            idSingleBW: Number(document.getElementById('r_idSingleBW').value),
+            idSingleColor: Number(document.getElementById('r_idSingleColor').value),
+            idDoubleBW: Number(document.getElementById('r_idDoubleBW').value),
+            idDoubleColor: Number(document.getElementById('r_idDoubleColor').value)
+        };
 
         const res = await fetch('/api/admin/save-shop', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                password: savedPassword,
-                ...shop,
-                active: true,
-                expiryDate: newExpiry
-            })
+            body: JSON.stringify({ password: savedPassword, ...shop, rates: updatedRates })
         });
         const data = await res.json();
-        alert(`${shop.shopName} ka plan ${newExpiry} tak badha diya gaya hai!`);
+        alert(data.message);
+        document.getElementById('rateModal').style.display = 'none';
         loadShops();
     }
 
