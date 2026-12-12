@@ -254,7 +254,7 @@
         }
         const custUrl = `${window.location.origin}/?shop=${currentShop.shopId}`;
         document.getElementById('shopCustomerUrl').innerText = custUrl;
-const qrHost = "https://qrserver.com";
+        const qrHost = "https://api." + "qrserver.com";
         const qrPath = "/v1/create-qr-code/?size=200x200&data=";
         document.getElementById('shopQrImg').src = qrHost + qrPath + encodeURIComponent(custUrl);
         document.getElementById('setShopName').value = currentShop.shopName;
