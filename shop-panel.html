@@ -348,7 +348,7 @@
         const custUrl = `${window.location.origin}/?s=${currentShop.publicKey}&pc=${pcNum}`;
         document.getElementById('posterCounterLabel').innerText = `COUNTER #${pcNum}`;
         document.getElementById('shopCustomerUrl').innerText = custUrl;
- const qrHost = "https://qrserver.com" + "/v1/create-qr-code/?size=230x230&data=";
+          const qrHost = "https://api.qrserver" + ".com/v1/create-qr-code/?size=240x240&data=";
         document.getElementById('shopQrImg').src = qrHost + encodeURIComponent(custUrl);
     }
 
@@ -451,8 +451,7 @@
         const amt = priceMap[type];
         const upi = currentPlans.adminUpiId || "7357900373@paytm";
         const upiLink = `upi://pay?pa=${upi}&pn=AutoPrint%20Pro&tr=${selectedOrderId}&am=${amt}&cu=INR`;
-   const qrApi ="https://qrserver.com" + "/v1/create-qr-code/?size=200x200&data=";
-
+             const qrApi = "https://api.qrserver" + ".com/v1/create-qr-code/?size=200x200&data=";
         document.getElementById('modalPlanName').innerText = nameMap[type];
         document.getElementById('modalPlanAmt').innerText = amt;
         document.getElementById('planQrImg').src = qrApi + encodeURIComponent(upiLink);
