@@ -217,12 +217,14 @@
             </div>
             <input type="range" id="rotateSlider" min="-45" max="45" value="0" step="1" style="width: 100%; cursor: pointer;" oninput="fineRotateCropper(this.value)">
         </div>
-        <div class="crop-controls">
-            <button type="button" class="ctrl-btn" style="background:#e2e8f0; color:#1e293b;" onclick="rotateCropper(-90)">↺ Left 90°</button>
-            <button type="button" class="ctrl-btn" style="background:#e2e8f0; color:#1e293b;" onclick="rotateCropper(90)">↻ Right 90°</button>
-            <button type="button" class="ctrl-btn" style="background:#16a34a; color:#fff;" onclick="applyCrop()">✅ Done / Save</button>
+        <div class="crop-controls" style="grid-template-columns: repeat(4, 1fr);">
+            <button type="button" class="ctrl-btn" style="background:#e2e8f0; color:#1e293b;" onclick="rotateCropper(-90)">↺ 90°</button>
+            <button type="button" class="ctrl-btn" style="background:#e2e8f0; color:#1e293b;" onclick="rotateCropper(180)">🔄 180° Flip</button>
+            <button type="button" id="hdBtn" class="ctrl-btn" style="background:#fef3c7; color:#b45309; border:1px solid #f59e0b;" onclick="toggleHdEnhance()">✨ HD Clear</button>
+            <button type="button" class="ctrl-btn" style="background:#16a34a; color:#fff;" onclick="applyCrop()">✅ Done</button>
         </div>
-        <button type="button" class="ctrl-btn" style="width:100%; margin-top:8px; background:#fee2e2; color:#dc2626;" onclick="cancelCrop()">Cancel</button>
+        <button type="button" class="ctrl-btn" style="width:100%; margin-top:6px; background:#eff6ff; color:#1d4ed8; border:1px solid #93c5fd;" onclick="openPerspectiveWarp()">📐 Kone Tedhe Hain? (4-Corner Straighten Fix)</button>
+        <button type="button" class="ctrl-btn" style="width:100%; margin-top:6px; background:#fee2e2; color:#dc2626;" onclick="cancelCrop()">Cancel</button>
     </div>
 </div>
 
@@ -288,7 +290,32 @@
         <button type="button" class="ctrl-btn" style="width:100%; background:#2563eb; color:#fff;" onclick="closeModal('refundModal')">Close</button>
     </div>
 </div>
+<!-- 4-CORNER PERSPECTIVE WARP MODAL -->
+<div id="warpModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3>📐 4-Corner Perspective Fix (Kone Sidhe Karein)</h3>
+        <p style="font-size:11.5px; color:#475569; margin:0 0 8px;">Card ke charo kono par neele bindu (dots) khinch kar rakhein aur "Straighten" dabayein:</p>
+        <div style="text-align:center; background:#0f172a; border-radius:8px; padding:6px;">
+            <canvas id="warpCanvas" style="max-width:100%; touch-action:none; cursor:crosshair;"></canvas>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <button type="button" class="ctrl-btn" style="background:#16a34a; color:#fff;" onclick="applyPerspectiveWarp()">✅ Straighten & Save</button>
+            <button type="button" class="ctrl-btn" style="background:#64748b; color:#fff;" onclick="document.getElementById('warpModal').style.display='none'">Cancel</button>
+        </div>
+    </div>
+</div>
 
+<!-- DYNAMIC UPI PAYMENT MODAL -->
+<div id="upiPayModal" class="modal-overlay">
+    <div class="modal-box" style="text-align:center;">
+        <h3>💳 Scan & Pay to Auto-Print</h3>
+        <p style="font-size:13px; color:#475569; margin:4px 0;">Payable Amount: <strong style="font-size:18px; color:#16a34a;">₹ <span id="upiPayAmt">0</span></strong></p>
+        <img id="upiQrImage" src="" style="width:210px; height:210px; border:2px solid #2563eb; padding:8px; border-radius:12px; margin:8px 0;">
+        <p id="upiStatusMsg" style="font-size:12.5px; font-weight:700; color:#d97706; margin:6px 0;">⏳ Kisi bhi UPI App (GPay/PhonePe/Paytm) se scan karke pay karein...</p>
+        <button type="button" id="manualConfirmUpiBtn" class="ctrl-btn" style="width:100%; background:#16a34a; color:#fff; margin-top:6px;" onclick="executeFinalPrintOrder()">✅ Payment Kar Diya Hai — Ab Print Karein</button>
+        <button type="button" class="ctrl-btn" style="width:100%; background:#fee2e2; color:#dc2626; margin-top:6px;" onclick="closeUpiModal()">Cancel</button>
+    </div>
+</div>
 <script>
     let activeTab = 'doc';
     let docItems = new Array();
@@ -301,7 +328,52 @@
     let cropperInstance = null;
     let cropCallback = null;
     let baseRotation = 0;
+    const urlParams = new URLSearchParams(window.location.search);
+    const CURRENT_SHOP_ID = (urlParams.get('shop') || 'SHOP_101').toUpperCase();
+    const CURRENT_PC_ID = urlParams.get('pc') || '1';
+    let SHOP_DATA = null;
+    let RATES = {
+        bwSingle1to20: 5, bwSingle21to50: 4, bwSingle50Plus: 3, bwSingleExtra: 3,
+        bwDuplex1to20: 10, bwDuplex21to50: 6, bwDuplex50Plus: 5, bwDuplexExtra: 5,
+        color1to10: 10, color10Plus: 5, colorExtra: 5,
+        idSingleBW: 5, idSingleBWExtra: 3, idSingleColor: 10, idSingleColorExtra: 5,
+        idDoubleBW: 10, idDoubleBWExtra: 3, idDoubleColor: 15, idDoubleColorExtra: 10
+    };
+    let hdEnhanceActive = false;
 
+    window.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const res = await fetch(`/api/shop/${CURRENT_SHOP_ID}`);
+            const data = await res.json();
+            if (!data.success) {
+                document.querySelector('.header h2').innerText = "Invalid Shop Link";
+                document.querySelector('.status').innerText = "● Shop Not Found";
+                document.querySelector('.status').style.color = "#dc2626";
+                return;
+            }
+            SHOP_DATA = data;
+            if (data.rates) RATES = { ...RATES, ...data.rates };
+            document.title = data.shopName;
+            document.querySelector('.header h2').innerText = data.shopName;
+            document.querySelector('.badge').innerText = `Counter #${CURRENT_PC_ID}`;
+
+            if (data.isExpired) {
+                document.querySelector('.status').innerText = "● Subscription Expired";
+                document.querySelector('.status').style.color = "#dc2626";
+                alert("Subscription Expired! Please contact shop owner.");
+            }
+            document.querySelector('#section-doc .offer-banner').innerText = `🎉 Offer: Extra Copies (2nd+) par B&W 1-Sided ₹${RATES.bwSingleExtra}, 2-Sided ₹${RATES.bwDuplexExtra}, Color ₹${RATES.colorExtra}!`;
+            document.querySelector('#section-id .offer-banner').innerText = `🪪 Single ID: B&W ₹${RATES.idSingleBW} / Color ₹${RATES.idSingleColor} | Front-Back ID: B&W ₹${RATES.idDoubleBW} / Color ₹${RATES.idDoubleColor}`;
+        } catch (e) { console.error(e); }
+    });
+
+    function toggleHdEnhance() {
+        hdEnhanceActive = !hdEnhanceActive;
+        const btn = document.getElementById('hdBtn');
+        btn.style.background = hdEnhanceActive ? '#2563eb' : '#fef3c7';
+        btn.style.color = hdEnhanceActive ? '#fff' : '#b45309';
+        btn.innerText = hdEnhanceActive ? '✨ HD ON' : '✨ HD Clear';
+    }
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
@@ -341,15 +413,120 @@
         const fineDeg = parseInt(document.getElementById('rotateSlider').value) || 0;
         cropperInstance.rotateTo(baseRotation + fineDeg);
     }
-
-    function fineRotateCropper(val) {
+    function applyCrop() {
         if (!cropperInstance) return;
-        const fineDeg = parseInt(val) || 0;
-        document.getElementById('rotateAngleLabel').innerText = fineDeg + '°';
-        cropperInstance.rotateTo(baseRotation + fineDeg);
+        const canvas = cropperInstance.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, fillColor: '#fff' });
+        if (hdEnhanceActive) {
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            const contrast = 1.32;
+            const brightness = 18;
+            for (let i = 0; i < d.length; i += 4) {
+                d[i] = Math.min(255, Math.max(0, contrast * (d[i] - 128) + 128 + brightness));
+                d[i+1] = Math.min(255, Math.max(0, contrast * (d[i+1] - 128) + 128 + brightness));
+                d[i+2] = Math.min(255, Math.max(0, contrast * (d[i+2] - 128) + 128 + brightness));
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+        const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.94);
+        cropperInstance.destroy();
+        cropperInstance = null;
+        hdEnhanceActive = false;
+        document.getElementById('cropModal').style.display = 'none';
+        if (cropCallback) cropCallback(croppedDataUrl);
     }
 
-    function applyCrop() {
+    let warpImgObj = null, warpPts = new Array(), activeDot = -1;
+    function openPerspectiveWarp() {
+        if (!cropperInstance) return;
+        const src = document.getElementById('cropImageTarget').src;
+        cropperInstance.destroy(); cropperInstance = null;
+        document.getElementById('cropModal').style.display = 'none';
+
+        warpImgObj = new Image();
+        warpImgObj.onload = () => {
+            const c = document.getElementById('warpCanvas');
+            const scale = Math.min(340 / warpImgObj.width, 320 / warpImgObj.height);
+            c.width = warpImgObj.width * scale;
+            c.height = warpImgObj.height * scale;
+            const pad = 20;
+            warpPts = [
+                { x: pad, y: pad },
+                { x: c.width - pad, y: pad },
+                { x: c.width - pad, y: c.height - pad },
+                { x: pad, y: c.height - pad }
+            ];
+            drawWarpCanvas();
+            document.getElementById('warpModal').style.display = 'flex';
+        };
+        warpImgObj.src = src;
+    }
+
+    function drawWarpCanvas() {
+        const c = document.getElementById('warpCanvas');
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(warpImgObj, 0, 0, c.width, c.height);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        warpPts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath(); ctx.stroke();
+        warpPts.forEach(p => {
+            ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.stroke();
+        });
+    }
+
+    const wCanvas = document.getElementById('warpCanvas');
+    wCanvas.addEventListener('pointerdown', e => {
+        const rect = wCanvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (wCanvas.width / rect.width);
+        const y = (e.clientY - rect.top) * (wCanvas.height / rect.height);
+        activeDot = warpPts.findIndex(p => Math.hypot(p.x - x, p.y - y) < 25);
+    });
+    wCanvas.addEventListener('pointermove', e => {
+        if (activeDot < 0) return;
+        const rect = wCanvas.getBoundingClientRect();
+        warpPts.at(activeDot).x = Math.max(0, Math.min(wCanvas.width, (e.clientX - rect.left) * (wCanvas.width / rect.width)));
+        warpPts.at(activeDot).y = Math.max(0, Math.min(wCanvas.height, (e.clientY - rect.top) * (wCanvas.height / rect.height)));
+        drawWarpCanvas();
+    });
+    wCanvas.addEventListener('pointerup', () => activeDot = -1);
+
+    function applyPerspectiveWarp() {
+        const out = document.createElement('canvas');
+        out.width = 1000; out.height = 630;
+        const ctx = out.getContext('2d');
+        const sx = warpImgObj.width / wCanvas.width, sy = warpImgObj.height / wCanvas.height;
+        const p = warpPts.map(pt => ({ x: pt.x * sx, y: pt.y * sy }));
+        const imgTmp = document.createElement('canvas');
+        imgTmp.width = warpImgObj.width; imgTmp.height = warpImgObj.height;
+        imgTmp.getContext('2d').drawImage(warpImgObj, 0, 0);
+        const srcData = imgTmp.getContext('2d').getImageData(0, 0, imgTmp.width, imgTmp.height);
+        const dstData = ctx.createImageData(out.width, out.height);
+
+        for (let y = 0; y < out.height; y++) {
+            const v = y / out.height;
+            for (let x = 0; x < out.width; x++) {
+                const u = x / out.width;
+                const srcX = Math.round((1-u)*(1-v)*p.at(0).x + u*(1-v)*p.at(1).x + u*v*p.at(2).x + (1-u)*v*p.at(3).x);
+                const srcY = Math.round((1-u)*(1-v)*p.at(0).y + u*(1-v)*p.at(1).y + u*v*p.at(2).y + (1-u)*v*p.at(3).y);
+                if (srcX >= 0 && srcX < imgTmp.width && srcY >= 0 && srcY < imgTmp.height) {
+                    const si = (srcY * imgTmp.width + srcX) * 4;
+                    const di = (y * out.width + x) * 4;
+                    dstData.data[di] = srcData.data[si];
+                    dstData.data[di+1] = srcData.data[si+1];
+                    dstData.data[di+2] = srcData.data[si+2];
+                    dstData.data[di+3] = 255;
+                }
+            }
+        }
+        ctx.putImageData(dstData, 0, 0);
+        document.getElementById('warpModal').style.display = 'none';
+        if (cropCallback) cropCallback(out.toDataURL('image/jpeg', 0.94));
+    }
+
         if (!cropperInstance) return;
         const canvas = cropperInstance.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, fillColor: '#fff' });
         const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
@@ -506,7 +683,7 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
         calculateDocBill();
     }
 
-    function calculateDocBill() {
+       function calculateDocBill() {
         const pagesPerSet = docItems.reduce((sum, item) => sum + item.selectedPages.length, 0);
         if (pagesPerSet === 0) {
             document.getElementById('sheetInfo').innerText = '0 Sheets lagengi';
@@ -522,21 +699,21 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
 
         if (printMode === 'single') {
             if (color === 'bw') {
-                if (pagesPerSet <= 20) totalAmount += pagesPerSet * 5;
-                else if (pagesPerSet <= 50) totalAmount += (20 * 5) + ((pagesPerSet - 20) * 4);
-                else totalAmount += (20 * 5) + (30 * 4) + ((pagesPerSet - 50) * 3);
-                totalAmount += extraCopies * pagesPerSet * 3;
+                if (pagesPerSet <= 20) totalAmount += pagesPerSet * RATES.bwSingle1to20;
+                else if (pagesPerSet <= 50) totalAmount += (20 * RATES.bwSingle1to20) + ((pagesPerSet - 20) * RATES.bwSingle21to50);
+                else totalAmount += (20 * RATES.bwSingle1to20) + (30 * RATES.bwSingle21to50) + ((pagesPerSet - 50) * RATES.bwSingle50Plus);
+                totalAmount += extraCopies * pagesPerSet * RATES.bwSingleExtra;
             } else {
-                if (pagesPerSet <= 10) totalAmount += pagesPerSet * 10;
-                else totalAmount += (10 * 10) + ((pagesPerSet - 10) * 5);
-                totalAmount += extraCopies * pagesPerSet * 5;
+                if (pagesPerSet <= 10) totalAmount += pagesPerSet * RATES.color1to10;
+                else totalAmount += (10 * RATES.color1to10) + ((pagesPerSet - 10) * RATES.color10Plus);
+                totalAmount += extraCopies * pagesPerSet * RATES.colorExtra;
             }
         } else {
             const sheetsPerSet = Math.ceil(pagesPerSet / 2);
-            if (pagesPerSet <= 20) totalAmount += sheetsPerSet * 10;
-            else if (pagesPerSet <= 50) totalAmount += (10 * 10) + (Math.ceil((pagesPerSet - 20) / 2) * 6);
-            else totalAmount += (10 * 10) + (15 * 6) + (Math.ceil((pagesPerSet - 50) / 2) * 5);
-            totalAmount += extraCopies * sheetsPerSet * 5;
+            if (pagesPerSet <= 20) totalAmount += sheetsPerSet * RATES.bwDuplex1to20;
+            else if (pagesPerSet <= 50) totalAmount += (10 * RATES.bwDuplex1to20) + (Math.ceil((pagesPerSet - 20) / 2) * RATES.bwDuplex21to50);
+            else totalAmount += (10 * RATES.bwDuplex1to20) + (15 * RATES.bwDuplex21to50) + (Math.ceil((pagesPerSet - 50) / 2) * RATES.bwDuplex50Plus);
+            totalAmount += extraCopies * sheetsPerSet * RATES.bwDuplexExtra;
         }
         const totalSheets = (printMode === 'single' ? pagesPerSet : Math.ceil(pagesPerSet / 2)) * copies;
         document.getElementById('sheetInfo').innerText = `${totalSheets} Sheets (${printMode.toUpperCase()}) | ${copies} Set`;
@@ -573,7 +750,7 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
         e.target.value = '';
         openCropper(dataUrl, NaN, (croppedUrl) => {
             if (side === 'front') {
-                              tempFrontDataUrl = croppedUrl;
+                tempFrontDataUrl = croppedUrl;
                 document.getElementById('frontSlotPreview').innerHTML = `<img src="${croppedUrl}"><span style="font-size:10px; color:#16a34a;">✅ Front Ready (Click to change)</span>`;
             } else {
                 tempBackDataUrl = croppedUrl;
@@ -647,11 +824,11 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
             let extraRate = 0;
 
             if (item.sideType === 'single') {
-                firstRate = (color === 'bw') ? 5 : 10;
-                      extraRate = (color === 'bw') ? 3 : 5;
+                firstRate = (color === 'bw') ? RATES.idSingleBW : RATES.idSingleColor;
+                extraRate = (color === 'bw') ? RATES.idSingleBWExtra : RATES.idSingleColorExtra;
             } else {
-                firstRate = (color === 'bw') ? 10 : 15;
-                extraRate = (color === 'bw') ? 3 : 10;
+                firstRate = (color === 'bw') ? RATES.idDoubleBW : RATES.idDoubleColor;
+                extraRate = (color === 'bw') ? RATES.idDoubleBWExtra : RATES.idDoubleColorExtra;
             }
 
             totalAmount += firstRate;
@@ -666,8 +843,58 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
         document.getElementById('discountBadge').style.display = hasExtra ? 'block' : 'none';
         document.getElementById('payBtn').disabled = false;
     }
+    let upiPollTimer = null;
+
+    function closeUpiModal() {
+        if (upiPollTimer) clearInterval(upiPollTimer);
+        document.getElementById('upiPayModal').style.display = 'none';
+        const btn = document.getElementById('payBtn');
+        btn.disabled = false;
+        btn.innerText = "Pay & Auto Print Karein";
+    }
 
     async function processAndPrint() {
+        if (SHOP_DATA && SHOP_DATA.isExpired) {
+            return alert("Subscription Expired! Is shop ka plan khatam ho gaya hai.");
+        }
+        const amount = Number(document.getElementById('totalPrice').innerText) || 0;
+        if (amount <= 0) return;
+
+        // Agar dukandar ne apni UPI ID set ki hai to pehle Dynamic UPI QR dikhayein
+        if (SHOP_DATA && SHOP_DATA.paymentMode === 'upi' && SHOP_DATA.upiId) {
+            const orderId = "ORD" + Date.now();
+            const upiLink = `upi://pay?pa=${SHOP_DATA.upiId}&pn=${encodeURIComponent(SHOP_DATA.shopName)}&tr=${orderId}&am=${amount}&cu=INR`;
+            const qrApi = "https://api." + "https://qrserver.com";
+            document.getElementById('upiPayAmt').innerText = amount;
+            document.getElementById('upiQrImage').src = qrApi + encodeURIComponent(upiLink);
+            document.getElementById('upiStatusMsg').style.color = '#d97706';
+            document.getElementById('upiStatusMsg').innerText = '⏳ Kisi bhi UPI App se scan karke ₹' + amount + ' pay karein...';
+            document.getElementById('upiPayModal').style.display = 'flex';
+
+            if (upiPollTimer) clearInterval(upiPollTimer);
+            upiPollTimer = setInterval(async () => {
+                try {
+                    const r = await fetch(`/api/verify-upi/${CURRENT_SHOP_ID}/${orderId}`);
+                    const st = await r.json();
+                    if (st.status === 'TXN_SUCCESS') {
+                        clearInterval(upiPollTimer);
+                        document.getElementById('upiStatusMsg').style.color = '#16a34a';
+                        document.getElementById('upiStatusMsg').innerText = '✅ Payment Received! Auto-Print shuru ho raha hai...';
+                        setTimeout(() => executeFinalPrintOrder(), 800);
+                    }
+                } catch (e) {}
+            }, 3000);
+            return;
+        }
+
+        // Direct print agar UPI set nahi hai
+        executeFinalPrintOrder();
+    }
+
+    async function executeFinalPrintOrder() {
+        if (upiPollTimer) clearInterval(upiPollTimer);
+        document.getElementById('upiPayModal').style.display = 'none';
+
         const btn = document.getElementById('payBtn');
         btn.disabled = true;
         btn.innerText = "Preparing Print PDF...";
@@ -682,7 +909,7 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
                 for (const item of docItems) {
                     if (item.type === 'pdf') {
                         const bytes = await item.file.arrayBuffer();
-const srcPdf = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+                        const srcPdf = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
                         const pageIndices = item.selectedPages.map(p => p - 1);
                         const copied = await finalPdf.copyPages(srcPdf, pageIndices);
                         copied.forEach(p => finalPdf.addPage(p));
@@ -728,7 +955,8 @@ const srcPdf = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
             const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
             const formData = new FormData();
             formData.append('files', pdfBlob, 'print_job.pdf');
-            formData.append('shopId', 'SHOP_101');
+            formData.append('shopId', CURRENT_SHOP_ID);
+            formData.append('pcId', CURRENT_PC_ID);
             formData.append('printType', activeTab === 'doc' ? printMode : 'single');
             formData.append('copies', copiesToSend);
 
