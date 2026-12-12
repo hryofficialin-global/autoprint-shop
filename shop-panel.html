@@ -24,6 +24,16 @@
         .badge-paid { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
         .badge-exp { background: #fee2e2; color: #b91c1c; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
         .dev-item { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+            @media print {
+            body * { visibility: hidden; }
+            #qrPrintArea, #qrPrintArea * { visibility: visible; }
+            #qrPrintArea {
+                position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+                display: flex !important; flex-direction: column; align-items: center; justify-content: center;
+                border: none !important; background: #fff !important;
+            }
+            .no-print { display: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -89,18 +99,24 @@
         <div class="card">
             <h2>
                 <span id="dashShopTitle">My Shop</span>
-                <span id="dashPlanBadge"></span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span id="dashPlanBadge"></span>
+                    <button class="no-print" onclick="doLogout()" style="background:#ef4444; color:#fff; border:none; padding:5px 10px; border-radius:8px; font-size:11.5px; font-weight:700; cursor:pointer;">🚪 Logout</button>
+                </div>
             </h2>
-            <div class="qr-box">
-                <p style="margin:0 0 8px; font-size:13px; font-weight:700; color:#1e293b;">📱 Customer Self-Print QR Code & Link</p>
-                <img id="shopQrImg" src="" style="width:160px; height:160px; border:1px solid #cbd5e1; padding:6px; background:#fff; border-radius:10px;"><br>
-                <p id="shopCustomerUrl" style="font-size:12px; color:#2563eb; font-weight:600; word-break:break-all; margin:8px 0;"></p>
-                <button class="btn-green" style="border:none; padding:8px 14px; border-radius:8px; color:#fff; font-weight:700; cursor:pointer;" onclick="copyCustUrl()">🔗 Copy Customer Link</button>
-                <button style="border:none; padding:8px 14px; border-radius:8px; background:#1e293b; color:#fff; font-weight:700; cursor:pointer; margin-left:6px;" onclick="window.print()">🖨️ Print QR Poster</button>
+             <div class="qr-box" id="qrPrintArea">
+                <h2 id="posterShopName" style="justify-content:center; border:none; font-size:24px; margin-bottom:10px; color:#0f172a;"></h2>
+                <img id="shopQrImg" src="" style="width:240px; height:240px; border:3px solid #0f172a; padding:10px; background:#fff; border-radius:14px;"><br>
+                <p style="font-size:20px; font-weight:800; color:#0f172a; letter-spacing:1px; margin:14px 0 6px;">SCAN FOR SELF PRINT SERVICE</p>
+                <p id="shopCustomerUrl" class="no-print" style="font-size:12px; color:#2563eb; font-weight:600; word-break:break-all; margin:6px 0;"></p>
+                <div class="no-print" style="margin-top:8px;">
+                    <button class="btn-green" style="border:none; padding:8px 14px; border-radius:8px; color:#fff; font-weight:700; cursor:pointer;" onclick="copyCustUrl()">🔗 Copy Link</button>
+                    <button style="border:none; padding:8px 14px; border-radius:8px; background:#1e293b; color:#fff; font-weight:700; cursor:pointer; margin-left:6px;" onclick="window.print()">🖨️ Print QR Poster</button>
+                </div>
             </div>
             <div id="renewAlertBox" style="display:none; background:#fee2e2; border:1px solid #ef4444; padding:12px; border-radius:10px; text-align:center; margin-bottom:10px;">
                 <p style="margin:0 0 8px; font-size:13px; font-weight:700; color:#b91c1c;">⚠️ Subscription Expired! Auto-Print band hai.</p>
-                <a href="https://wa.me" target="_blank" style="display:inline-block; background:#16a34a; color:#fff; padding:8px 14px; border-radius:8px; text-decoration:none; font-size:12px; font-weight:700;">💳 Pay Fees & Renew Plan Now</a>
+                <a href="https://wa.me/917357900373" target="_blank" style="display:inline-block; background:#16a34a; color:#fff; padding:8px 14px; border-radius:8px; text-decoration:none; font-size:12px; font-weight:700;">💳 Pay Fees & Renew Plan Now</a>
             </div>
         </div>
 
@@ -239,9 +255,13 @@
         if (!data.success) return alert(data.message);
         currentShop = data.shop;
         currentPass = ownerPass;
+                sessionStorage.setItem('ap_shopId', shopId);
+        sessionStorage.setItem('ap_pass', ownerPass);
+        startInactivityTimer();
         renderDashboard(data.isExpired);
     }
     function renderDashboard(isExpired) {
+               document.getElementById('posterShopName').innerText = currentShop.shopName;
         document.getElementById('authCard').style.display = 'none';
         document.getElementById('shopDashboard').style.display = 'block';
         document.getElementById('dashShopTitle').innerText = `${currentShop.shopName} (${currentShop.shopId})`;
@@ -342,6 +362,38 @@
         navigator.clipboard.writeText(document.getElementById('shopCustomerUrl').innerText);
         alert("Customer Link copy ho gaya!");
     }
+        function doLogout(reason) {
+        sessionStorage.removeItem('ap_shopId');
+        sessionStorage.removeItem('ap_pass');
+        if (reason) alert(reason);
+        location.reload();
+    }
+
+    let idleTimer;
+    function resetIdleTimer() {
+        if (!currentShop) return;
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+            doLogout("10 minute tak koi activity na hone ke karan Auto-Logout kar diya gaya hai!");
+        }, 10 * 60 * 1000);
+    }
+
+    function startInactivityTimer() {
+        ['mousemove', 'mousedown', 'keypress', 'touchstart', 'scroll'].forEach(evt => {
+            window.addEventListener(evt, resetIdleTimer);
+        });
+        resetIdleTimer();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedId = sessionStorage.getItem('ap_shopId');
+        const savedPass = sessionStorage.getItem('ap_pass');
+        if (savedId && savedPass) {
+            document.getElementById('loginShopId').value = savedId;
+            document.getElementById('loginPass').value = savedPass;
+            doLogin();
+        }
+    });
 </script>
 </body>
 </html>
