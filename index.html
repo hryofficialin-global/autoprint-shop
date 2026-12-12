@@ -329,7 +329,7 @@
     let cropCallback = null;
     let baseRotation = 0;
     const urlParams = new URLSearchParams(window.location.search);
-    const CURRENT_SHOP_ID = (urlParams.get('shop') || 'SHOP_101').toUpperCase();
+        const PUBLIC_KEY = (urlParams.get('s') || '').trim();
     const CURRENT_PC_ID = urlParams.get('pc') || '1';
     let SHOP_DATA = null;
     let RATES = {
@@ -343,7 +343,14 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
         try {
-            const res = await fetch(`/api/shop/${CURRENT_SHOP_ID}`);
+             if (!PUBLIC_KEY) {
+                document.querySelector('.header h2').innerText = "Scan Shop QR Code";
+                document.querySelector('.status').innerText = "● Please Scan Valid Shop QR";
+                document.querySelector('.status').style.color = "#dc2626";
+                return;
+            }
+            const res = await fetch(`/api/public-shop/${PUBLIC_KEY}`);
+
             const data = await res.json();
             if (!data.success) {
                 document.querySelector('.header h2').innerText = "Invalid Shop Link";
@@ -864,7 +871,7 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
             if (upiPollTimer) clearInterval(upiPollTimer);
             upiPollTimer = setInterval(async () => {
                 try {
-                    const r = await fetch(`/api/verify-upi/${CURRENT_SHOP_ID}/${orderId}`);
+                    const r = await fetch(`/api/verify-upi/${PUBLIC_KEY}/${orderId}`);
                     const st = await r.json();
                     if (st.status === 'TXN_SUCCESS') {
                         clearInterval(upiPollTimer);
@@ -945,7 +952,7 @@ const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: tr
             const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
             const formData = new FormData();
             formData.append('files', pdfBlob, 'print_job.pdf');
-            formData.append('shopId', CURRENT_SHOP_ID);
+formData.append('publicKey', PUBLIC_KEY);
             formData.append('pcId', CURRENT_PC_ID);
             formData.append('printType', activeTab === 'doc' ? printMode : 'single');
             formData.append('copies', copiesToSend);
