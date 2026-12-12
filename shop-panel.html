@@ -259,3 +259,83 @@ const qrHost = "https://qrserver.com";
         document.getElementById('shopQrImg').src = qrHost + qrPath + encodeURIComponent(custUrl);
         document.getElementById('setShopName').value = currentShop.shopName;
         document.getElementById('setShopPhone').value = currentShop.phone || '';
+        document.getElementById('setShopAddress').value = currentShop.address || '';
+        const r = currentShop.rates || {};
+        document.getElementById('sr_bwSingle1to20').value = r.bwSingle1to20 ?? 5;
+        document.getElementById('sr_bwSingleExtra').value = r.bwSingleExtra ?? 3;
+        document.getElementById('sr_bwDuplex1to20').value = r.bwDuplex1to20 ?? 10;
+        document.getElementById('sr_bwDuplexExtra').value = r.bwDuplexExtra ?? 5;
+        document.getElementById('sr_color1to10').value = r.color1to10 ?? 10;
+        document.getElementById('sr_colorExtra').value = r.colorExtra ?? 5;
+        document.getElementById('sr_idSingleBW').value = r.idSingleBW ?? 5;
+        document.getElementById('sr_idSingleColor').value = r.idSingleColor ?? 10;
+        document.getElementById('sr_idDoubleBW').value = r.idDoubleBW ?? 10;
+        document.getElementById('sr_idDoubleColor').value = r.idDoubleColor ?? 15;
+        document.getElementById('setPayMode').value = currentShop.paymentMode || 'upi';
+        document.getElementById('setUpiId').value = currentShop.upiId || '';
+        document.getElementById('setPaytmMid').value = currentShop.paytmMid || '';
+        document.getElementById('setCfAppId').value = currentShop.cashfreeAppId || '';
+        document.getElementById('setCfSecret').value = currentShop.cashfreeSecret || '';
+        togglePayFields();
+        const devs = Array.isArray(currentShop.activeDevices) ? currentShop.activeDevices : new Array();
+        document.getElementById('devLimitText').innerText = currentShop.isVIP ? "Unlimited PCs" : `${devs.length} / ${currentShop.maxDevices || 2} PCs`;
+        const devList = document.getElementById('activeDevicesList');
+        if (devs.length === 0) {
+            devList.innerHTML = "<p style='font-size:12px; color:#64748b;'>Abhi koi PC app login nahi hai.</p>";
+        } else {
+            devList.innerHTML = devs.map(d => `<div class="dev-item"><span>💻 <strong>${d.deviceName}</strong> (${d.loginTime})</span><button onclick="logoutPC('${d.deviceId}')" style="background:#fee2e2; color:#dc2626; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">Logout PC</button></div>`).join('');
+        }
+    }
+
+    async function saveShopSettings() {
+        const rates = {
+            bwSingle1to20: Number(document.getElementById('sr_bwSingle1to20').value),
+            bwSingleExtra: Number(document.getElementById('sr_bwSingleExtra').value),
+            bwDuplex1to20: Number(document.getElementById('sr_bwDuplex1to20').value),
+            bwDuplexExtra: Number(document.getElementById('sr_bwDuplexExtra').value),
+            color1to10: Number(document.getElementById('sr_color1to10').value),
+            colorExtra: Number(document.getElementById('sr_colorExtra').value),
+            idSingleBW: Number(document.getElementById('sr_idSingleBW').value),
+            idSingleColor: Number(document.getElementById('sr_idSingleColor').value),
+            idDoubleBW: Number(document.getElementById('sr_idDoubleBW').value),
+            idDoubleColor: Number(document.getElementById('sr_idDoubleColor').value)
+        };
+
+        const payload = {
+            shopId: currentShop.shopId,
+            ownerPass: currentPass,
+            shopName: document.getElementById('setShopName').value.trim(),
+            phone: document.getElementById('setShopPhone').value.trim(),
+            address: document.getElementById('setShopAddress').value.trim(),
+            rates,
+            paymentMode: document.getElementById('setPayMode').value,
+            upiId: document.getElementById('setUpiId').value.trim(),
+            paytmMid: document.getElementById('setPaytmMid').value.trim(),
+            cashfreeAppId: document.getElementById('setCfAppId').value.trim(),
+            cashfreeSecret: document.getElementById('setCfSecret').value.trim()
+        };
+
+        const res = await fetch('/api/shop-owner/update-settings', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        alert(data.message);
+    }
+
+    async function logoutPC(deviceId) {
+        const res = await fetch('/api/shop-owner/logout-device', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ shopId: currentShop.shopId, ownerPass: currentPass, targetDeviceId: deviceId })
+        });
+        const data = await res.json();
+        alert(data.message);
+        doLogin();
+    }
+
+    function copyCustUrl() {
+        navigator.clipboard.writeText(document.getElementById('shopCustomerUrl').innerText);
+        alert("Customer Link copy ho gaya!");
+    }
+</script>
+</body>
+</html>
