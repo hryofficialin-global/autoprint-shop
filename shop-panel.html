@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoPrint Pro - Shopkeeper Portal</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f1f5f9; margin: 0; padding: 15px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 680px; }
+        .card { background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); padding: 20px; margin-bottom: 16px; }
+        h2 { margin: 0 0 12px; color: #0f172a; font-size: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; background: #e2e8f0; padding: 5px; border-radius: 10px; margin-bottom: 16px; }
+        .tab-btn { border: none; background: transparent; padding: 9px; border-radius: 8px; font-size: 12.5px; font-weight: 700; color: #475569; cursor: pointer; }
+        .tab-btn.active { background: #2563eb; color: #fff; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+        input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px; font-size: 13px; }
+        .btn { width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+        .btn-green { background: #16a34a; }
+        .btn-orange { background: #ea580c; }
+        .qr-box { text-align: center; background: #f8fafc; border: 2px dashed #93c5fd; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+        .badge-vip { background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        .badge-paid { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        .badge-exp { background: #fee2e2; color: #b91c1c; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        .dev-item { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- AUTH SECTION (LOGIN / REGISTER / FORGOT) -->
+    <div class="card" id="authCard">
+        <h2>🖨️ AutoPrint Pro — Shopkeeper Portal</h2>
+        <div class="tabs">
+            <button class="tab-btn active" id="t-login" onclick="showAuthTab('login')">🔐 Login</button>
+            <button class="tab-btn" id="t-reg" onclick="showAuthTab('reg')">➕ New Register</button>
+            <button class="tab-btn" id="t-forgot" onclick="showAuthTab('forgot')">❓ Forgot ID/Pass</button>
+        </div>
+
+        <!-- 1. LOGIN FORM -->
+        <div id="form-login">
+            <div style="margin-bottom: 10px;">
+                <label>Shop ID (e.g. SHOP_101)</label>
+                <input type="text" id="loginShopId" placeholder="SHOP_101">
+            </div>
+            <div style="margin-bottom: 12px;">
+                <label>Owner Password</label>
+                <input type="password" id="loginPass" placeholder="Password dalein">
+            </div>
+            <button class="btn" onclick="doLogin()">Login Karein</button>
+        </div>
+
+        <!-- 2. NEW REGISTRATION FORM -->
+        <div id="form-reg" style="display:none;">
+            <div class="row-2">
+                <div><label>Dukaan Ka Naam *</label><input type="text" id="regName" placeholder="Gupta Cyber Cafe"></div>
+                <div><label>Mobile Number *</label><input type="text" id="regPhone" placeholder="9876543210"></div>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label>Dukaan Ka Pata (Address)</label>
+                <input type="text" id="regAddress" placeholder="Main Bazar, Hisar">
+            </div>
+            <div class="row-2">
+                <div><label>Naya Password Banayein *</label><input type="password" id="regPass" placeholder="Strong password"></div>
+                <div><label>4-Digit Recovery PIN * (Yaad rakhein)</label><input type="text" id="regPin" maxlength="4" placeholder="e.g. 4589"></div>
+            </div>
+            <button class="btn btn-green" onclick="doRegister()">✅ Free Trial Account Banayein</button>
+        </div>
+
+        <!-- 3. FORGOT ID / PASSWORD (0 COST) -->
+        <div id="form-forgot" style="display:none;">
+            <p style="font-size:12px; color:#475569; margin-top:0;">Apne Registered Mobile aur 4-Digit Recovery PIN se turant ID aur Password reset karein:</p>
+            <div class="row-2">
+                <div><label>Registered Mobile No.</label><input type="text" id="fgPhone" placeholder="9876543210"></div>
+                <div><label>4-Digit Recovery PIN</label><input type="text" id="fgPin" maxlength="4" placeholder="1234"></div>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <label>Naya Password Set Karein</label>
+                <input type="password" id="fgNewPass" placeholder="Naya password dalein">
+            </div>
+            <button class="btn btn-orange" onclick="doResetPass()">🔄 ID Pata Karein & Password Badlein</button>
+            <div style="text-align:center; margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                <a href="https://wa.me/917357900373" target="_blank" style="font-size:12px; color:#16a34a; font-weight:700; text-decoration:none;">📲 PIN Bhul Gaye? WhatsApp par Admin se Help Lein</a>
+            </div>
+        </div>
+    </div>
+        <!-- SHOPKEEPER DASHBOARD -->
+    <div id="shopDashboard" style="display:none;">
+        <div class="card">
+            <h2>
+                <span id="dashShopTitle">My Shop</span>
+                <span id="dashPlanBadge"></span>
+            </h2>
+            <div class="qr-box">
+                <p style="margin:0 0 8px; font-size:13px; font-weight:700; color:#1e293b;">📱 Customer Self-Print QR Code & Link</p>
+                <img id="shopQrImg" src="" style="width:160px; height:160px; border:1px solid #cbd5e1; padding:6px; background:#fff; border-radius:10px;"><br>
+                <p id="shopCustomerUrl" style="font-size:12px; color:#2563eb; font-weight:600; word-break:break-all; margin:8px 0;"></p>
+                <button class="btn-green" style="border:none; padding:8px 14px; border-radius:8px; color:#fff; font-weight:700; cursor:pointer;" onclick="copyCustUrl()">🔗 Copy Customer Link</button>
+                <button style="border:none; padding:8px 14px; border-radius:8px; background:#1e293b; color:#fff; font-weight:700; cursor:pointer; margin-left:6px;" onclick="window.print()">🖨️ Print QR Poster</button>
+            </div>
+            <div id="renewAlertBox" style="display:none; background:#fee2e2; border:1px solid #ef4444; padding:12px; border-radius:10px; text-align:center; margin-bottom:10px;">
+                <p style="margin:0 0 8px; font-size:13px; font-weight:700; color:#b91c1c;">⚠️ Subscription Expired! Auto-Print band hai.</p>
+                <a href="https://wa.me" target="_blank" style="display:inline-block; background:#16a34a; color:#fff; padding:8px 14px; border-radius:8px; text-decoration:none; font-size:12px; font-weight:700;">💳 Pay Fees & Renew Plan Now</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💰 Apne Print Rates Set Karein</h2>
+            <div class="row-2">
+                <div><label>Dukaan Ka Naam</label><input type="text" id="setShopName"></div>
+                <div><label>Mobile No.</label><input type="text" id="setShopPhone"></div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <label>Dukaan Ka Pata (Address)</label>
+                <input type="text" id="setShopAddress">
+            </div>
+            <div class="row-2">
+                <div><label>1-Side B&W (1-20p) ₹</label><input type="number" id="sr_bwSingle1to20"></div>
+                <div><label>1-Side B&W Extra Copy ₹</label><input type="number" id="sr_bwSingleExtra"></div>
+            </div>
+            <div class="row-2">
+                <div><label>2-Side B&W (1-20p) ₹/sheet</label><input type="number" id="sr_bwDuplex1to20"></div>
+                <div><label>2-Side B&W Extra ₹/sheet</label><input type="number" id="sr_bwDuplexExtra"></div>
+            </div>
+            <div class="row-2">
+                <div><label>Color Print (1-10p) ₹</label><input type="number" id="sr_color1to10"></div>
+                <div><label>Color Extra Copy ₹</label><input type="number" id="sr_colorExtra"></div>
+            </div>
+            <div class="row-2">
+                <div><label>Single ID B&W ₹</label><input type="number" id="sr_idSingleBW"></div>
+                <div><label>Single ID Color ₹</label><input type="number" id="sr_idSingleColor"></div>
+            </div>
+            <div class="row-2">
+                <div><label>Front-Back ID B&W ₹</label><input type="number" id="sr_idDoubleBW"></div>
+                <div><label>Front-Back ID Color ₹</label><input type="number" id="sr_idDoubleColor"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💳 Auto Payment Settings (Direct Bank)</h2>
+            <div style="margin-bottom:12px;">
+                <label>Payment Mode Chunein</label>
+                <select id="setPayMode" onchange="togglePayFields()">
+                    <option value="upi">Option 1: Paytm Business / BharatPe / UPI (0% Charge)</option>
+                    <option value="cashfree">Option 2: Cashfree Payment Gateway (BYOK)</option>
+                </select>
+            </div>
+            <div id="upiFields">
+                <div class="row-2">
+                    <div><label>Merchant UPI ID (e.g. paytmqr...@paytm)</label><input type="text" id="setUpiId" placeholder="apna-upi@paytm"></div>
+                    <div><label>Paytm Merchant ID (MID - Auto Verify ke liye)</label><input type="text" id="setPaytmMid" placeholder="Optional MID"></div>
+                </div>
+            </div>
+            <div id="cashfreeFields" style="display:none;">
+                <div class="row-2">
+                    <div><label>Cashfree App ID</label><input type="text" id="setCfAppId" placeholder="App ID"></div>
+                    <div><label>Cashfree Secret Key</label><input type="password" id="setCfSecret" placeholder="Secret Key"></div>
+                </div>
+            </div>
+            <button class="btn btn-green" onclick="saveShopSettings()">💾 Sabhi Rates & Payment Settings Save Karein</button>
+        </div>
+
+        <div class="card" id="deviceCard">
+            <h2>💻 Connected PCs (<span id="devLimitText">2/2</span>)</h2>
+            <div id="activeDevicesList"></div>
+            <a href="https://wa.me" target="_blank" style="display:inline-block; margin-top:8px; font-size:12px; color:#2563eb; font-weight:700; text-decoration:none;">➕ Extra PC Slot Chahiye? Admin se Add Karwayein</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentShop = null;
+    let currentPass = "";
+
+    function showAuthTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('t-' + tab).classList.add('active');
+        document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+        document.getElementById('form-reg').style.display = tab === 'reg' ? 'block' : 'none';
+        document.getElementById('form-forgot').style.display = tab === 'forgot' ? 'block' : 'none';
+    }
+
+    function togglePayFields() {
+        const mode = document.getElementById('setPayMode').value;
+        document.getElementById('upiFields').style.display = mode === 'upi' ? 'block' : 'none';
+        document.getElementById('cashfreeFields').style.display = mode === 'cashfree' ? 'block' : 'none';
+    }
+
+    async function doRegister() {
+        const payload = {
+            shopName: document.getElementById('regName').value.trim(),
+            phone: document.getElementById('regPhone').value.trim(),
+            address: document.getElementById('regAddress').value.trim(),
+            ownerPass: document.getElementById('regPass').value.trim(),
+            recoveryPin: document.getElementById('regPin').value.trim()
+        };
+        const res = await fetch('/api/shop-owner/register', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        alert(data.message);
+        if (data.success) {
+            document.getElementById('loginShopId').value = data.shopId;
+            document.getElementById('loginPass').value = payload.ownerPass;
+            showAuthTab('login');
+        }
+    }
+
+    async function doResetPass() {
+        const payload = {
+            phone: document.getElementById('fgPhone').value.trim(),
+            recoveryPin: document.getElementById('fgPin').value.trim(),
+            newPassword: document.getElementById('fgNewPass').value.trim()
+        };
+        const res = await fetch('/api/shop-owner/reset-password', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        alert(data.message);
+        if (data.success) {
+            document.getElementById('loginShopId').value = data.shopId;
+            showAuthTab('login');
+        }
+    }
+
+    async function doLogin() {
+        const shopId = document.getElementById('loginShopId').value.trim();
+        const ownerPass = document.getElementById('loginPass').value.trim();
+        const res = await fetch('/api/shop-owner/login', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shopId, ownerPass })
+        });
+        const data = await res.json();
+        if (!data.success) return alert(data.message);
+        currentShop = data.shop;
+        currentPass = ownerPass;
+        renderDashboard(data.isExpired);
+    }
+    function renderDashboard(isExpired) {
+        document.getElementById('authCard').style.display = 'none';
+        document.getElementById('shopDashboard').style.display = 'block';
+        document.getElementById('dashShopTitle').innerText = `${currentShop.shopName} (${currentShop.shopId})`;
+
+        const badge = document.getElementById('dashPlanBadge');
+        if (currentShop.isVIP) {
+            badge.className = 'badge-vip';
+            badge.innerText = '⭐ VIP Unlimited';
+        } else if (isExpired) {
+            badge.className = 'badge-exp';
+            badge.innerText = 'Subscription Expired';
+            document.getElementById('renewAlertBox').style.display = 'block';
+        } else {
+            badge.className = 'badge-paid';
+            badge.innerText = `Active till ${currentShop.expiryDate}`;
+        }
+        const custUrl = `${window.location.origin}/?shop=${currentShop.shopId}`;
+        document.getElementById('shopCustomerUrl').innerText = custUrl;
+const qrHost = "https://qrserver.com";
+        const qrPath = "/v1/create-qr-code/?size=200x200&data=";
+        document.getElementById('shopQrImg').src = qrHost + qrPath + encodeURIComponent(custUrl);
+        document.getElementById('setShopName').value = currentShop.shopName;
+        document.getElementById('setShopPhone').value = currentShop.phone || '';
