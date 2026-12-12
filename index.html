@@ -526,16 +526,6 @@
         document.getElementById('warpModal').style.display = 'none';
         if (cropCallback) cropCallback(out.toDataURL('image/jpeg', 0.94));
     }
-
-        if (!cropperInstance) return;
-        const canvas = cropperInstance.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, fillColor: '#fff' });
-        const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
-        cropperInstance.destroy();
-        cropperInstance = null;
-        document.getElementById('cropModal').style.display = 'none';
-        if (cropCallback) cropCallback(croppedDataUrl);
-    }
-
     function cancelCrop() {
         if (cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
         document.getElementById('cropModal').style.display = 'none';
